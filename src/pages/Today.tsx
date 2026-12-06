@@ -1,15 +1,15 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Building2, CalendarClock, CircleCheckBig, Inbox, Sparkles, KeyRound } from 'lucide-react'
+import { Building2, CalendarCheck, CalendarClock, ChevronLeft, ChevronRight, CircleCheckBig, Inbox, PhoneCall, Sparkles, KeyRound } from 'lucide-react'
 import { PageShell } from '../components/Shell'
-import { Avatar, Barcode, Button, Card, Dot, IconWell, RoundLink, SectionTitle } from '../components/ui'
+import { Avatar, Barcode, Button, Card, cx, Dot, IconWell, RoundLink, SectionTitle } from '../components/ui'
 import { useToast } from '../components/Toast'
 import { useIsAdmin } from '../data/auth'
 import { useContactMap, useMatches, useStore } from '../data/store'
 import { STAGES, VIEWING_TO_BOOKING } from '../lib/constants'
-import { addDays, diffDays, fmtLongDate, fmtNumber, pct } from '../lib/format'
-import { contactedToday, isDueSoon, isOpen, rentStatus } from '../lib/logic'
-import type { Lead } from '../lib/types'
+import { addDays, diffDays, fmtDate, fmtLongDate, fmtNumber, monthStart, pct } from '../lib/format'
+import { contactedToday, dueDateFor, isDueSoon, isOpen, isPaid, rentStatus } from '../lib/logic'
+import type { Lead, Tenancy } from '../lib/types'
 import { LeadRow } from './Leads'
 import { RentLine } from './Rent'
 
@@ -59,6 +59,209 @@ function Summary({
       <div className="flex items-center justify-between gap-3">
         <span className="text-[13.5px] text-text-2">{footer}</span>
         <RoundLink to={to} label={`Open ${title}`} />
+      </div>
+    </Card>
+  )
+}
+
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+function shiftMonth(month: string, n: number): string {
+  const y = Number(month.slice(0, 4))
+  const m = Number(month.slice(5, 7)) - 1 + n
+  const d = new Date(y, m, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`
+}
+
+/** Progress ring: how many of today's follow-ups are done. */
+function Ring({ done, total }: { done: number; total: number }) {
+  const c = 2 * Math.PI * 42
+  const k = total ? done / total : 0
+  return (
+    <svg viewBox="0 0 100 100" className="size-[84px] shrink-0" aria-hidden>
+      <circle cx="50" cy="50" r="42" fill="none" className="stroke-bar" strokeWidth="9" />
+      {k > 0 && <circle cx="50" cy="50" r="42" fill="none" className="stroke-brand" strokeWidth="9" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - k)} transform="rotate(-90 50 50)" />}
+    </svg>
+  )
+}
+
+type DayItems = { leads: Lead[]; rent: Tenancy[] }
+
+function Planner({
+  today,
+  leads,
+  tenancies,
+  payments,
+  due,
+  contacted,
+  viewings,
+  rentDue,
+  renderLead,
+  renderRent,
+}: {
+  today: string
+  leads: Lead[]
+  tenancies: Tenancy[]
+  payments: Parameters<typeof isPaid>[0]
+  due: number
+  contacted: number
+  viewings: number
+  rentDue: number
+  renderLead: (l: Lead) => ReactNode
+  renderRent: (t: Tenancy) => ReactNode
+}) {
+  const nav = useNavigate()
+  const [month, setMonth] = useState(() => monthStart(today))
+  const [picked, setPicked] = useState(today)
+
+  const cells = useMemo(() => {
+    const y = Number(month.slice(0, 4))
+    const m = Number(month.slice(5, 7)) - 1
+    const lead = (new Date(y, m, 1).getDay() + 6) % 7
+    const first = addDays(month, -lead)
+    const daysIn = new Date(y, m + 1, 0).getDate()
+    const n = Math.ceil((lead + daysIn) / 7) * 7
+    return Array.from({ length: n }, (_, i) => addDays(first, i))
+  }, [month])
+
+  const items = useMemo(() => {
+    const map = new Map<string, DayItems>()
+    const get = (d: string) => {
+      let x = map.get(d)
+      if (!x) map.set(d, (x = { leads: [], rent: [] }))
+      return x
+    }
+    for (const l of leads) if (l.next_follow_up) get(l.next_follow_up).leads.push(l)
+    const months = [shiftMonth(month, -1), month, shiftMonth(month, 1)]
+    for (const t of tenancies) {
+      if (!t.pay_day) continue
+      for (const mo of months) {
+        const d = dueDateFor(t.pay_day, mo)
+        if (t.start_date && d < t.start_date) continue
+        if (t.end_date && d > t.end_date) continue
+        if (isPaid(payments, t.id, mo)) continue
+        get(d).rent.push(t)
+      }
+    }
+    return map
+  }, [leads, tenancies, payments, month])
+
+  const day = items.get(picked)
+  const menu = [
+    { label: 'Follow-ups due', n: due, icon: PhoneCall, to: '/leads' },
+    { label: 'Viewings set', n: viewings, icon: CalendarCheck, to: '/leads?stage=Viewing+Set' },
+    { label: 'Rent due', n: rentDue, icon: KeyRound, to: '/tenancy?show=due' },
+  ]
+  const total = contacted + due
+
+  return (
+    <Card className="flex flex-col gap-4 p-5 md:p-6">
+      <SectionTitle>Planner</SectionTitle>
+
+      <ul className="flex flex-col gap-1">
+        {menu.map((x) => (
+          <li key={x.label}>
+            <button type="button" onClick={() => nav(x.to)} className="flex min-h-11 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[14.5px] text-text-2 transition-colors hover:bg-white hover:text-ink">
+              <x.icon size={18} strokeWidth={1.6} />
+              <span className="flex-1">{x.label}</span>
+              <span className="tnum min-w-7 rounded-[8px] bg-mist px-2 py-0.5 text-center text-[12.5px] font-semibold text-ink">{x.n}</span>
+              <ChevronRight size={16} strokeWidth={1.6} className="text-text-3" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="glass-card flex items-center gap-4 rounded-[20px] p-4">
+        <Ring done={contacted} total={total} />
+        <div className="min-w-0">
+          {total ? (
+            <>
+              <div className="tnum text-[26px] leading-tight font-semibold tracking-tight">
+                {contacted} of {total}
+              </div>
+              <div className="text-[13.5px] text-text-2">follow-ups done today</div>
+            </>
+          ) : (
+            <div className="text-[14.5px] text-text-2">No follow-ups due today.</div>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between px-1">
+          <h3 className="text-[15px] font-medium" aria-live="polite">
+            {MONTH_NAMES[Number(month.slice(5, 7)) - 1]} {month.slice(0, 4)}
+          </h3>
+          <div className="flex items-center gap-1">
+            {month !== monthStart(today) && (
+              <button type="button" onClick={() => { setMonth(monthStart(today)); setPicked(today) }} className="min-h-9 rounded-[10px] px-2.5 text-[13px] font-medium text-brand-ink hover:bg-white">
+                Today
+              </button>
+            )}
+            <button type="button" aria-label="Previous month" onClick={() => setMonth((m) => shiftMonth(m, -1))} className="inline-flex size-9 items-center justify-center rounded-[10px] text-text-2 hover:bg-white hover:text-ink">
+              <ChevronLeft size={18} strokeWidth={1.6} />
+            </button>
+            <button type="button" aria-label="Next month" onClick={() => setMonth((m) => shiftMonth(m, 1))} className="inline-flex size-9 items-center justify-center rounded-[10px] text-text-2 hover:bg-white hover:text-ink">
+              <ChevronRight size={18} strokeWidth={1.6} />
+            </button>
+          </div>
+        </div>
+
+        <div className="glass-card grid grid-cols-7 gap-1 rounded-[20px] p-3 text-center">
+          {WEEKDAYS.map((w) => (
+            <div key={w} className="pb-1 text-[11.5px] text-text-3">
+              {w}
+            </div>
+          ))}
+          {cells.map((d) => {
+            const it = items.get(d)
+            const fu = it?.leads.length ?? 0
+            const rent = it?.rent.length ?? 0
+            const other = d.slice(0, 7) !== month.slice(0, 7)
+            const isToday = d === today
+            const isPicked = d === picked
+            const parts = [fmtDate(d), fu && `${fu} follow-up${fu > 1 ? 's' : ''}`, rent && `${rent} rent due`].filter(Boolean).join(', ')
+            return (
+              <button
+                key={d}
+                type="button"
+                aria-label={parts}
+                aria-pressed={isPicked}
+                onClick={() => setPicked(d)}
+                className={cx(
+                  'tnum relative flex h-10 flex-col items-center justify-center rounded-[11px] text-[13.5px] transition-colors',
+                  isToday ? 'nav-tile font-semibold text-white' : isPicked ? 'bg-mist font-semibold text-ink' : other ? 'text-text-3/70 hover:bg-white' : 'text-ink hover:bg-white',
+                )}
+              >
+                {Number(d.slice(8, 10))}
+                {(fu > 0 || rent > 0) && (
+                  <span className="absolute bottom-1 flex gap-0.5" aria-hidden>
+                    {fu > 0 && <span className={cx('size-1 rounded-full', isToday ? 'bg-white' : d < today ? 'bg-bad' : 'bg-clay')} />}
+                    {rent > 0 && <span className={cx('size-1 rounded-full', isToday ? 'bg-white/70' : 'bg-taupe')} />}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-[12.5px] text-text-2">
+          <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-clay" />Follow-up</span>
+          <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-bad" />Overdue</span>
+          <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-taupe" />Rent due</span>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <h3 className="px-1 text-[13px] font-medium text-text-3">{picked === today ? 'Today' : fmtDate(picked)}</h3>
+        {day && (day.leads.length || day.rent.length) ? (
+          <ul className="divide-y divide-line overflow-hidden rounded-[18px] border border-line bg-white/50">
+            {day.leads.map(renderLead)}
+            {day.rent.map(renderRent)}
+          </ul>
+        ) : (
+          <p className="px-1 text-[14px] text-text-2">Nothing planned for this day.</p>
+        )}
       </div>
     </Card>
   )
@@ -261,7 +464,30 @@ export default function Today() {
           </Card>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="order-first flex min-w-0 flex-col gap-4 lg:order-none">
+          <Planner
+            today={today}
+            leads={s.open}
+            tenancies={db.tenancies}
+            payments={db.tenancy_payments}
+            due={due}
+            contacted={s.contacted.length}
+            viewings={db.leads.filter((l) => l.stage === 'Viewing Set').length}
+            rentDue={s.rentDue.length}
+            renderLead={(l) => <LeadRow key={l.id} lead={l} contact={l.contact_id ? contacts.get(l.contact_id) : undefined} onClick={() => nav(`/leads?id=${l.id}`)} />}
+            renderRent={(t) => (
+              <li key={`rent-${t.id}`}>
+                <button type="button" onClick={() => nav(`/tenancy?id=${t.id}`)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-page">
+                  <Avatar id={t.id} name={t.tenant_name} size={38} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-medium">{t.tenant_name}</span>
+                    <span className="block truncate text-[13px] text-text-2">Rent due{t.rent ? ` · RM ${fmtNumber(t.rent)}` : ''}</span>
+                  </span>
+                </button>
+              </li>
+            )}
+          />
+
           <Card className="flex flex-col gap-4 p-5 md:p-6">
             <SectionTitle action={<RoundLink to="/leads" label="Open Leads" />}>Follow-ups</SectionTitle>
             {s.overdue.length + s.dueToday.length + s.next7.length === 0 ? (
