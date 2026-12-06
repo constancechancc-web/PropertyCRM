@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Constance CRM",
+  "short_name": "CRM",
+  "description": "Leads, listings, contacts and tenancy reminders.",
+  "start_url": "/today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EDE5DF",
+  "theme_color": "#EDE5DF",
+  "icons": [
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
