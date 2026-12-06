@@ -89,7 +89,7 @@ export function AddMenu({ open, onClose }: { open: boolean; onClose: () => void 
       <ul className="grid gap-2 sm:grid-cols-2">
         {items.map((i) => (
           <li key={i.label}>
-            <button type="button" onClick={() => go(i.to)} className="flex min-h-14 w-full items-center gap-3 rounded-[18px] border border-line px-3 py-2 text-left text-[15px] font-medium hover:bg-brand-soft">
+            <button type="button" onClick={() => go(i.to)} className="flex min-h-14 w-full items-center gap-3 glass-card rounded-[18px] px-3 py-2 text-left text-[15px] font-medium hover:bg-white">
               <IconWell tone={i.tone} size={40}>
                 <i.icon size={18} strokeWidth={1.5} />
               </IconWell>
@@ -102,115 +102,111 @@ export function AddMenu({ open, onClose }: { open: boolean; onClose: () => void 
   )
 }
 
-// Where the glass capsule was, so it can slide from there after the page changes
-// (each page draws its own header, so the nav is rebuilt on every switch).
-let lastPill: { x: number; w: number } | null = null
+// Where the clay tile was, so it can slide from there after the page changes
+// (each page draws its own shell, so the menu is rebuilt on every switch).
+let lastTile: { y: number; h: number } | null = null
 
-/** Desktop nav: transparent, with a glass capsule under the current item that slides, stretches and settles with one bounce. */
-function GlassNav({ nav }: { nav: ReturnType<typeof useNav> }) {
+/** Desktop menu: a slim glass rail of icons on the left. A clay tile sits under the current page;
+ *  on a switch it slides to the new item, stretching along the way, and settles with one small bounce. */
+function Rail({ nav }: { nav: ReturnType<typeof useNav> }) {
   const { pathname } = useLocation()
-  const wrap = useRef<HTMLElement>(null)
-  const pill = useRef<HTMLSpanElement>(null)
+  const { signOut } = useAuth()
+  const wrap = useRef<HTMLDivElement>(null)
+  const tile = useRef<HTMLSpanElement>(null)
 
   useLayoutEffect(() => {
-    const place = (animate: boolean) => {
-      const el = wrap.current?.querySelector<HTMLElement>('a[aria-current="page"]')
-      const p = pill.current
-      if (!p) return
-      if (!el) {
-        p.style.opacity = '0'
-        return
-      }
-      const to = { x: el.offsetLeft, w: el.offsetWidth }
-      const from = lastPill
-      lastPill = to
-      p.style.opacity = '1'
-      p.style.transform = `translateX(${to.x}px)`
-      p.style.width = `${to.w}px`
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (!animate || !from || reduced || Math.abs(from.x - to.x) < 1) return
-
-      const right = to.x > from.x
-      const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-      const fromR = from.x + from.w
-      const toR = to.x + to.w
-      // Mid-flight: the front edge runs ahead, the back edge lags, so the capsule stretches along the direction of travel.
-      let midL = right ? lerp(from.x, to.x, 0.25) : lerp(from.x, to.x, 0.75)
-      let midR = right ? lerp(fromR, toR, 0.75) : lerp(fromR, toR, 0.25)
-      // Keep the stretch modest (about 165px at most); the front edge stays where it is.
-      const maxW = Math.max(165, from.w, to.w)
-      if (midR - midL > maxW) {
-        if (right) midL = midR - maxW
-        else midR = midL + maxW
-      }
-      const over = right ? 5 : -5 // one small overshoot past the target, then settle
-      p.animate(
-        [
-          { transform: `translateX(${from.x}px) scaleY(1)`, width: `${from.w}px`, easing: 'cubic-bezier(.4,0,.2,1)' },
-          { transform: `translateX(${midL}px) scaleY(0.9)`, width: `${midR - midL}px`, offset: 0.45, easing: 'cubic-bezier(.2,.8,.3,1)' },
-          { transform: `translateX(${to.x + over}px) scaleY(1.03)`, width: `${to.w}px`, offset: 0.78, easing: 'ease-in-out' },
-          { transform: `translateX(${to.x}px) scaleY(1)`, width: `${to.w}px` },
-        ],
-        { duration: 560 },
-      )
+    const el = wrap.current?.querySelector<HTMLElement>('a[aria-current="page"]')
+    const t = tile.current
+    if (!t) return
+    if (!el) {
+      t.style.opacity = '0'
+      return
     }
-    place(true)
-    const onResize = () => place(false)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    const to = { y: el.offsetTop, h: el.offsetHeight }
+    const from = lastTile
+    lastTile = to
+    t.style.opacity = '1'
+    t.style.transform = `translateY(${to.y}px)`
+    t.style.height = `${to.h}px`
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!from || reduced || Math.abs(from.y - to.y) < 1) return
+    const down = to.y > from.y
+    const lerp = (a: number, b: number, k: number) => a + (b - a) * k
+    let midT = down ? lerp(from.y, to.y, 0.25) : lerp(from.y, to.y, 0.75)
+    let midB = down ? lerp(from.y + from.h, to.y + to.h, 0.75) : lerp(from.y + from.h, to.y + to.h, 0.25)
+    const maxH = 110 // keep the stretch modest; the front edge leads
+    if (midB - midT > maxH) {
+      if (down) midT = midB - maxH
+      else midB = midT + maxH
+    }
+    const over = down ? 4 : -4
+    t.animate(
+      [
+        { transform: `translateY(${from.y}px) scaleX(1)`, height: `${from.h}px`, easing: 'cubic-bezier(.4,0,.2,1)' },
+        { transform: `translateY(${midT}px) scaleX(0.9)`, height: `${midB - midT}px`, offset: 0.45, easing: 'cubic-bezier(.2,.8,.3,1)' },
+        { transform: `translateY(${to.y + over}px) scaleX(1.04)`, height: `${to.h}px`, offset: 0.78, easing: 'ease-in-out' },
+        { transform: `translateY(${to.y}px) scaleX(1)`, height: `${to.h}px` },
+      ],
+      { duration: 520 },
+    )
   }, [pathname, nav.length])
 
+  const tip = 'pointer-events-none absolute left-[60px] z-20 rounded-lg bg-ink px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100'
   return (
-    <nav ref={wrap} aria-label="Main" className="relative hidden items-center gap-1 md:flex">
-      <span ref={pill} aria-hidden className="nav-glass pointer-events-none absolute top-0 left-0 h-10 rounded-full opacity-0" />
-      {nav.map((n) => (
-        <NavLink
-          key={n.to}
-          to={n.to}
-          className={({ isActive }) =>
-            cx('relative z-10 inline-flex min-h-10 items-center rounded-full px-4 text-[15px] font-medium transition-colors', isActive ? 'text-ink' : 'text-ink/65 hover:text-ink', nav.length > 5 && 'px-3')
-          }
-        >
-          {n.label}
-        </NavLink>
-      ))}
-    </nav>
+    <aside className="glass fixed top-4 bottom-4 left-4 z-40 hidden w-[76px] flex-col items-center rounded-[26px] py-4 md:flex">
+      <NavLink to="/today" aria-label="Today" className="mb-5 overflow-hidden rounded-full shadow-[0_6px_14px_-6px_rgba(110,80,66,0.55)]">
+        <Logo size={48} />
+      </NavLink>
+      <nav aria-label="Main" ref={wrap} className="relative flex flex-col items-center gap-2">
+        <span ref={tile} aria-hidden className="nav-tile pointer-events-none absolute top-0 left-0 w-12 rounded-[15px] opacity-0" />
+        {nav.map((n) => (
+          <NavLink
+            key={n.to}
+            to={n.to}
+            aria-label={n.label}
+            className={({ isActive }) =>
+              cx('group relative z-10 inline-flex size-12 items-center justify-center rounded-[15px] transition-colors', isActive ? 'text-white' : 'text-text-2 hover:bg-white/70 hover:text-ink')
+            }
+          >
+            <n.icon size={20} strokeWidth={1.6} />
+            <span className={tip}>{n.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+      <div className="flex-1" />
+      <button type="button" onClick={() => signOut()} aria-label="Sign Out" className="group relative inline-flex size-12 items-center justify-center rounded-[15px] text-text-2 transition-colors hover:bg-white/70 hover:text-ink">
+        <LogOut size={19} strokeWidth={1.6} />
+        <span className={tip}>Sign Out</span>
+      </button>
+    </aside>
   )
 }
 
 function TopBar({ onAdd }: { onAdd: () => void }) {
-  const { email, role, signOut } = useAuth()
-  const nav = useNav()
+  const { email, role } = useAuth()
   const [account, setAccount] = useState(false)
   return (
-    <div className="flex items-center justify-between gap-3 pt-[max(1rem,env(safe-area-inset-top))]">
+    <div className="flex items-center justify-between gap-3 pt-[max(1rem,env(safe-area-inset-top))] md:pt-6">
       <div className="flex min-w-0 items-center gap-3">
-        <Logo size={44} />
+        <span className="md:hidden">
+          <Logo size={42} />
+        </span>
         <div className="min-w-0 leading-tight">
-          <div className="truncate text-[16px] font-semibold">{OWNER_NAME}</div>
-          <div className="truncate text-[13px] text-ink/60">Property CRM · {REN}</div>
+          <div className="truncate text-[15px] font-semibold">{OWNER_NAME}</div>
+          <div className="truncate text-[13px] text-text-2">Property CRM · {REN}</div>
         </div>
       </div>
 
-      <GlassNav nav={nav} />
-
       <div className="flex items-center gap-2">
-        <div className="hidden items-center gap-2 lg:flex">
-          <div className="text-right leading-tight">
-            <div className="max-w-[180px] truncate text-[13px] text-ink/70">{email}</div>
-            <Chip tone="brand" className="bg-white/70">
-              {role === 'admin' ? 'Full access' : 'View, add, edit'}
-            </Chip>
-          </div>
-          <Button variant="ghost" size="sm" className="bg-white/50" icon={<LogOut size={16} strokeWidth={1.5} />} onClick={() => signOut()}>
-            Sign Out
-          </Button>
+        <div className="glass-card hidden items-center gap-2 rounded-[14px] py-1.5 pr-2 pl-3.5 lg:flex">
+          <span className="max-w-[200px] truncate text-[13px] text-text-2">{email}</span>
+          <Chip tone="brand">{role === 'admin' ? 'Full access' : 'View, add, edit'}</Chip>
         </div>
-        <button type="button" onClick={() => setAccount(true)} aria-label="Account" className="inline-flex size-11 items-center justify-center rounded-full bg-white/60 lg:hidden">
+        <button type="button" onClick={() => setAccount(true)} aria-label="Account" className="glass-card inline-flex size-11 items-center justify-center rounded-[14px] lg:hidden">
           <UserRound size={19} strokeWidth={1.5} />
         </button>
         <span className="hidden md:inline-flex">
-          <Button variant="primary" icon={<Plus size={18} strokeWidth={1.5} />} onClick={onAdd}>
+          <Button variant="primary" icon={<Plus size={18} strokeWidth={1.6} />} onClick={onAdd}>
             Add
           </Button>
         </span>
@@ -228,12 +224,12 @@ function BottomNav({ onAdd }: { onAdd: () => void }) {
     <NavLink
       key={n.to}
       to={n.to}
-      className={({ isActive }) => cx('flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium', isActive ? 'text-brand-ink' : 'text-text-3')}
+      className={({ isActive }) => cx('flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium', isActive ? 'text-brand-ink' : 'text-text-2')}
     >
       {({ isActive }) => (
         <>
-          <span className={cx('inline-flex h-7 w-10 items-center justify-center rounded-full', isActive && 'bg-brand-soft')}>
-            <n.icon size={19} strokeWidth={1.5} />
+          <span className={cx('inline-flex h-8 w-11 items-center justify-center rounded-[12px] transition-colors', isActive && 'nav-tile text-white')}>
+            <n.icon size={19} strokeWidth={1.6} />
           </span>
           {n.label}
         </>
@@ -241,10 +237,10 @@ function BottomNav({ onAdd }: { onAdd: () => void }) {
     </NavLink>
   )
   return (
-    <nav aria-label="Main" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-0.5 rounded-full border border-line bg-white/95 px-1.5 py-1.5 shadow-[0_8px_30px_rgba(37,34,58,0.08)] backdrop-blur md:hidden">
+    <nav aria-label="Main" className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-0.5 rounded-[26px] px-1.5 py-2 md:hidden">
       {left.map(item)}
-      <button type="button" onClick={onAdd} aria-label="Add" className="mx-0.5 inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-white">
-        <Plus size={22} strokeWidth={1.5} />
+      <button type="button" onClick={onAdd} aria-label="Add" className="nav-tile mx-0.5 inline-flex size-12 shrink-0 items-center justify-center rounded-[16px] text-white">
+        <Plus size={22} strokeWidth={1.6} />
       </button>
       {right.map(item)}
     </nav>
@@ -253,27 +249,26 @@ function BottomNav({ onAdd }: { onAdd: () => void }) {
 
 export function PageShell({ label, title, sub, actions, children }: { label?: string; title: string; sub?: string; actions?: ReactNode; children: ReactNode }) {
   const [adding, setAdding] = useState(false)
+  const nav = useNav()
   return (
-    <div className="min-h-dvh pb-32 md:pb-16">
-      <header className="hero relative overflow-hidden rounded-b-[40px] pb-[118px] md:min-h-[320px]">
-        <GlassFan />
-        <div className="relative mx-auto max-w-6xl px-4 md:px-8">
-          <TopBar onAdd={() => setAdding(true)} />
-          <div className="mt-7 flex flex-col gap-4 md:mt-9 md:flex-row md:items-end md:justify-between">
-            <div className="min-w-0">
-              {label && <div className="text-[14px] font-medium text-ink/60">{label}</div>}
-              <h1 className="text-[28px] leading-tight font-medium tracking-tight md:text-[36px]">{title}</h1>
-              {sub && <div className="mt-1 text-[15px] text-ink/70">{sub}</div>}
-            </div>
-            {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    <div className="min-h-dvh pb-32 md:pb-16 md:pl-[100px]">
+      <Rail nav={nav} />
+      <div className="mx-auto max-w-6xl px-4 md:px-8">
+        <TopBar onAdd={() => setAdding(true)} />
+        <div className="mt-6 mb-6 flex flex-col gap-4 md:mt-8 md:flex-row md:items-end md:justify-between">
+          <div className="min-w-0">
+            {label && <div className="text-[14px] font-medium text-text-2">{label}</div>}
+            <h1 className="text-[28px] leading-tight font-semibold tracking-tight md:text-[34px]">{title}</h1>
+            {sub && <div className="mt-1 text-[15px] text-text-2">{sub}</div>}
           </div>
+          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
-      </header>
-      <main className="relative mx-auto -mt-[92px] max-w-6xl px-4 md:px-8">{children}</main>
+      </div>
+      <main className="relative mx-auto max-w-6xl px-4 md:px-8">{children}</main>
       <BottomNav onAdd={() => setAdding(true)} />
       <AddMenu open={adding} onClose={() => setAdding(false)} />
     </div>
   )
 }
 
-export const headerBtn = 'bg-white/80 border-white/80 backdrop-blur hover:bg-white'
+export const headerBtn = 'glass-card hover:bg-white'

@@ -24,7 +24,7 @@ const VARIANT: Record<Variant, string> = {
   primary: 'bg-brand text-white hover:bg-brand-ink',
   soft: 'bg-brand-soft text-brand-ink hover:bg-lilac',
   ghost: 'bg-transparent text-ink hover:bg-brand-soft',
-  outline: 'bg-white text-ink border border-line hover:border-brand/40 hover:bg-brand-soft/50',
+  outline: 'bg-white/80 text-ink border border-white shadow-[0_2px_8px_-4px_rgba(110,80,66,0.35)] hover:bg-white',
   danger: 'bg-white text-rose-ink border border-rose hover:bg-rose',
 }
 
@@ -75,7 +75,7 @@ export function Pill({ active, children, onClick, count, className }: { active?:
       onClick={onClick}
       className={cx(
         'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[14px] font-medium whitespace-nowrap transition-colors',
-        active ? 'border-brand bg-brand text-white' : 'border-line bg-white text-text-2 hover:border-brand/40 hover:text-ink',
+        active ? 'border-brand bg-brand text-white shadow-[0_8px_16px_-8px_rgba(140,85,74,0.75)]' : 'border-white bg-white/75 text-text-2 shadow-[0_2px_8px_-4px_rgba(110,80,66,0.3)] hover:bg-white hover:text-ink',
         className,
       )}
     >
@@ -88,7 +88,7 @@ export function Pill({ active, children, onClick, count, className }: { active?:
 
 export function PillRow({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <div role="group" aria-label={label} className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+    <div role="group" aria-label={label} className="scrollbar-none -mx-4 -my-2 flex gap-2 overflow-x-auto px-4 py-2 md:mx-0 md:my-0 md:py-0 md:flex-wrap md:overflow-visible md:px-0">
       {children}
     </div>
   )
@@ -127,7 +127,7 @@ export function IconWell({ children, tone = 2, size = 44 }: { children: ReactNod
 
 export function RoundLink({ to, label }: { to: string; label: string }) {
   return (
-    <Link to={to} aria-label={label} title={label} className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:bg-brand-soft">
+    <Link to={to} aria-label={label} title={label} className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-white bg-white/80 text-ink shadow-[0_2px_8px_-4px_rgba(110,80,66,0.35)] transition-colors hover:bg-white">
       <ArrowUpRight size={18} strokeWidth={1.5} />
     </Link>
   )
@@ -194,7 +194,7 @@ export function SelectInput({ label, options, placeholder, ...rest }: SelectHTML
   return (
     <Field label={label}>
       {(id) => (
-        <select id={id} {...rest} className={cx(fieldCls, 'appearance-none bg-[length:16px] bg-[right_16px_center] bg-no-repeat pr-10', rest.className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236F7680' stroke-width='1.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}>
+        <select id={id} {...rest} className={cx(fieldCls, 'appearance-none bg-[length:16px] bg-[right_16px_center] bg-no-repeat pr-10', rest.className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2375675F' stroke-width='1.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}>
           {placeholder != null && <option value="">{placeholder}</option>}
           {options.map((o) => {
             const v = typeof o === 'string' ? o : o.value
@@ -242,7 +242,7 @@ export function ChoicePills<T extends string>({ label, options, value, onChange,
 // ---------------------------------------------------------------------------
 
 export function Card({ children, className, as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' }) {
-  return <As className={cx('rounded-[28px] border border-line bg-card', className)}>{children}</As>
+  return <As className={cx('glass-card rounded-[24px]', className)}>{children}</As>
 }
 
 export function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
