@@ -29,7 +29,7 @@ export function LeadRow({ lead, contact, onClick }: { lead: Lead; contact?: Cont
   const f = followUpInfo(lead, today)
   return (
     <li>
-      <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-page md:px-6">
+      <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-page md:px-5">
         <Avatar id={contact?.id ?? lead.id} name={contact?.name ?? '?'} />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[16px] font-medium">{contact?.name ?? 'No contact'}</div>
@@ -118,7 +118,7 @@ export default function Leads() {
         </>
       }
     >
-      <Card className="flex flex-col gap-4 p-4 md:p-6">
+      <Card className="flex flex-col gap-3 p-4 md:p-5">
         <SearchBox value={q} onChange={setQ} placeholder="Search name, phone, area, type, notes" />
         <PillRow label="Stage">
           {['Open', ...STAGES, 'All'].map((s) => (
@@ -257,14 +257,14 @@ function LeadDetail({ lead, today }: { lead: Lead; today: string }) {
   const fu = followUpInfo(lead, today)
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
       {/* Header */}
       <div className="flex items-start gap-3">
         <Avatar id={contact?.id ?? lead.id} name={contact?.name} size={56} />
         <div className="min-w-0 flex-1">
-          <div className="text-[22px] leading-tight font-semibold">{contact?.name ?? 'No contact linked'}</div>
+          <div className="text-[20px] leading-tight font-semibold">{contact?.name ?? 'No contact linked'}</div>
           {contact?.phone && (
-            <div className="tnum flex items-center text-[15px] text-text-2">
+            <div className="tnum flex items-center text-[14px] text-text-2">
               {contact.phone}
               <CopyButton text={contact.phone} label="Copy Phone" done="Phone copied" />
             </div>
@@ -312,7 +312,7 @@ function LeadDetail({ lead, today }: { lead: Lead; today: string }) {
           ))}
         </div>
         {askLost && (
-          <div className="flex flex-col gap-3 rounded-[18px] border border-line bg-page p-4">
+          <div className="flex flex-col gap-3 rounded-[14px] border border-line bg-page p-4">
             <TextInput label="Why Lost" value={lostReason} onChange={(e) => setLostReason(e.target.value)} placeholder="e.g. Bought elsewhere, budget too low" autoFocus />
             <div className="flex gap-2">
               <Button variant="primary" onClick={saveLost}>
@@ -346,7 +346,7 @@ function LeadDetail({ lead, today }: { lead: Lead; today: string }) {
             type="date"
             value={lead.next_follow_up ?? ''}
             onChange={(e) => setFollowUp(e.target.value || null)}
-            className="min-h-11 rounded-full border border-line bg-white px-4 text-[15px]"
+            className="min-h-11 rounded-full border border-line bg-white px-4 text-[14px]"
           />
           <Button size="sm" onClick={() => setFollowUp(addDays(today, 1))}>
             +1 Day
@@ -381,7 +381,7 @@ function LeadDetail({ lead, today }: { lead: Lead; today: string }) {
         <SectionTitle>Notes</SectionTitle>
         <TextArea label="New note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="What did they say?" />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] text-text-2">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[14px] text-text-2">
             <input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} className="size-5 accent-brand" />
             Counts as contacted today
           </label>
@@ -392,9 +392,9 @@ function LeadDetail({ lead, today }: { lead: Lead; today: string }) {
         {notes.length > 0 && (
           <ol className="flex flex-col gap-2">
             {notes.map((n) => (
-              <li key={n.id} className="rounded-[18px] bg-page px-4 py-3">
+              <li key={n.id} className="rounded-[14px] bg-page px-4 py-2.5">
                 <div className="text-[12.5px] text-text-3">{fmtStamp(n.created_at)}</div>
-                <div className="text-[15px] break-words whitespace-pre-wrap">{n.text}</div>
+                <div className="text-[14px] break-words whitespace-pre-wrap">{n.text}</div>
               </li>
             ))}
           </ol>
@@ -405,18 +405,18 @@ function LeadDetail({ lead, today }: { lead: Lead; today: string }) {
       <section className="flex flex-col gap-3">
         <SectionTitle>Matching Listings</SectionTitle>
         {matches.length ? (
-          <ul className="flex flex-col divide-y divide-line rounded-[18px] border border-line">
+          <ul className="flex flex-col divide-y divide-line rounded-[14px] border border-line">
             {matches.map((l) => (
               <li key={l.id}>
-                <button type="button" onClick={() => nav(`/listings?id=${l.id}`)} className="flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-page">
+                <button type="button" onClick={() => nav(`/listings?id=${l.id}`)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-page">
                   <IconWell tone={0} size={38}>
                     <Building2 size={17} strokeWidth={1.5} />
                   </IconWell>
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 text-[15px]">{l.address}</span>
+                    <span className="line-clamp-2 text-[14px]">{l.address}</span>
                     <span className="block text-[13px] text-text-2">{l.type}</span>
                   </span>
-                  <span className="tnum shrink-0 text-[15px] font-medium">{rmShort(l.price, l.deal)}</span>
+                  <span className="tnum shrink-0 text-[14px] font-medium">{rmShort(l.price, l.deal)}</span>
                 </button>
               </li>
             ))}
@@ -443,7 +443,7 @@ function LeadDetail({ lead, today }: { lead: Lead; today: string }) {
 
       <Sheet open={hubText != null} onClose={() => setHubText(null)} title="Copy For Listing Hub">
         <p className="mb-3 text-[14px] text-text-2">Your browser blocked copying. Select all of this text, copy it, then paste it in Listing Hub.</p>
-        <textarea readOnly value={hubText ?? ''} rows={10} onFocus={(e) => e.currentTarget.select()} className="w-full rounded-[18px] border border-line p-4 font-mono text-[14px]" />
+        <textarea readOnly value={hubText ?? ''} rows={10} onFocus={(e) => e.currentTarget.select()} className="w-full rounded-[14px] border border-line p-4 font-mono text-[14px]" />
       </Sheet>
     </div>
   )
@@ -563,7 +563,7 @@ function LeadForm({ lead, initial, onDone }: { lead?: Lead; initial?: LeadFormVa
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault()
         save()
@@ -597,7 +597,7 @@ function LeadForm({ lead, initial, onDone }: { lead?: Lead; initial?: LeadFormVa
       {v.stage === 'Lost' && <TextInput label="Why Lost" value={v.lostReason} onChange={(e) => set('lostReason', e.target.value)} />}
       {!lead && <TextArea label="First Note" rows={4} value={v.firstNote} onChange={(e) => set('firstNote', e.target.value)} />}
       {error && (
-        <p role="alert" className="rounded-[18px] bg-rose px-4 py-3 text-[14px] text-rose-ink">
+        <p role="alert" className="rounded-[14px] bg-rose px-4 py-2.5 text-[14px] text-rose-ink">
           {error}
         </p>
       )}
@@ -646,7 +646,7 @@ function PasteLead({ onFill }: { onFill: (v: LeadFormValues) => void }) {
   ]
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       <TextArea
         label="Paste the WhatsApp message"
         rows={7}
@@ -657,7 +657,7 @@ function PasteLead({ onFill }: { onFill: (v: LeadFormValues) => void }) {
       />
       <section className="flex flex-col gap-2">
         <SectionTitle>What the CRM picked up</SectionTitle>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-[18px] border border-line p-4 text-[15px]">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-[14px] border border-line p-4 text-[14px]">
           {rows.map(([k, val]) => (
             <div key={k} className="contents">
               <dt className="text-text-3">{k}</dt>
@@ -665,7 +665,7 @@ function PasteLead({ onFill }: { onFill: (v: LeadFormValues) => void }) {
             </div>
           ))}
         </dl>
-        {existing && <p className="rounded-[18px] bg-mint px-4 py-3 text-[14px] text-mint-ink">This number already belongs to {existing.name}. The lead will be linked to them.</p>}
+        {existing && <p className="rounded-[14px] bg-mint px-4 py-2.5 text-[14px] text-mint-ink">This number already belongs to {existing.name}. The lead will be linked to them.</p>}
         <p className="text-[13px] text-text-3">You can check and change everything on the next step. The pasted text is kept as the first note.</p>
       </section>
       <Button variant="primary" disabled={!text.trim()} onClick={fill}>

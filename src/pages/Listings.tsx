@@ -34,16 +34,16 @@ export function listingLine(l: Listing): string {
 export function ListingRow({ listing, matchCount, onClick }: { listing: Listing; matchCount: number; onClick: () => void }) {
   return (
     <li>
-      <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-page md:px-6">
+      <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-page md:px-5">
         <IconWell tone={listing.deal === 'rent' ? 4 : 0}>
           <Building2 size={19} strokeWidth={1.5} />
         </IconWell>
         <div className="min-w-0 flex-1">
-          <div className="line-clamp-2 text-[15.5px] font-medium break-words md:line-clamp-1">{listing.address}</div>
+          <div className="line-clamp-2 text-[14.5px] font-medium break-words md:line-clamp-1">{listing.address}</div>
           <div className="line-clamp-2 text-[13px] text-text-2">{listingLine(listing) || 'No details yet'}</div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <span className="tnum text-[15.5px] font-semibold">{rmShort(listing.price, listing.deal) || '–'}</span>
+          <span className="tnum text-[14.5px] font-semibold">{rmShort(listing.price, listing.deal) || '–'}</span>
           <span className="flex items-center gap-1.5">
             {listing.deal && (
               <span className="hidden sm:inline">
@@ -110,7 +110,7 @@ export default function Listings() {
         </>
       }
     >
-      <Card className="flex flex-col gap-4 p-4 md:p-6">
+      <Card className="flex flex-col gap-3 p-4 md:p-5">
         <SearchBox value={q} onChange={setQ} placeholder="Search address, type, owner, notes" />
         <PillRow label="Sale or rent">
           {[
@@ -215,13 +215,13 @@ function ListingDetail({ listing }: { listing: Listing }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {listing.deal && <Chip tone={listing.deal === 'rent' ? 4 : 0}>{listing.deal === 'rent' ? 'For Rent' : 'For Sale'}</Chip>}
           {listing.type && <Chip>{listing.type}</Chip>}
         </div>
-        <div className="tnum text-[40px] leading-none font-light tracking-tight">
+        <div className="tnum text-[32px] leading-none font-light tracking-tight">
           {listing.price != null ? (listing.deal === 'rent' ? `${rmFull(listing.price)} /mo` : rmFull(listing.price)) : 'No price yet'}
         </div>
         {psf && <div className="tnum text-[14px] text-text-2">RM {fmtNumber(Math.round(psf))} psf</div>}
@@ -265,14 +265,14 @@ function ListingDetail({ listing }: { listing: Listing }) {
       {listing.note && (
         <section className="flex flex-col gap-2">
           <SectionTitle>Notes</SectionTitle>
-          <p className="rounded-[18px] bg-page px-4 py-3 text-[15px] break-words whitespace-pre-wrap">{listing.note}</p>
+          <p className="rounded-[14px] bg-page px-4 py-2.5 text-[14px] break-words whitespace-pre-wrap">{listing.note}</p>
         </section>
       )}
 
       <section className="flex flex-col gap-3">
         <SectionTitle>{listing.deal === 'rent' ? 'Landlord' : 'Owner'}</SectionTitle>
         {owner ? (
-          <div className="flex flex-col gap-3 rounded-[18px] border border-line p-4">
+          <div className="flex flex-col gap-3 rounded-[14px] border border-line p-4">
             <button type="button" onClick={() => nav(`/contacts?id=${owner.id}`)} className="flex items-center gap-3 text-left">
               <Avatar id={owner.id} name={owner.name} />
               <div className="min-w-0">
@@ -302,7 +302,7 @@ function ListingDetail({ listing }: { listing: Listing }) {
         <section className="flex flex-col gap-3">
           <SectionTitle>Buyers And Tenants Who Fit</SectionTitle>
           {fits.length ? (
-            <ul className="divide-y divide-line overflow-hidden rounded-[18px] border border-line">
+            <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line">
               {fits.map((l) => (
                 <LeadRow key={l.id} lead={l} contact={l.contact_id ? contacts.get(l.contact_id) : undefined} onClick={() => nav(`/leads?id=${l.id}`)} />
               ))}
@@ -443,7 +443,7 @@ function ListingForm({ listing, initial, onDone }: { listing?: Listing; initial?
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault()
         save()
@@ -474,7 +474,7 @@ function ListingForm({ listing, initial, onDone }: { listing?: Listing; initial?
       <TextInput label="Viewing / Keys" value={v.access} onChange={(e) => set('access', e.target.value)} placeholder="e.g. Keys with guardhouse" />
       <TextArea label="Notes" rows={4} value={v.note} onChange={(e) => set('note', e.target.value)} />
       {error && (
-        <p role="alert" className="rounded-[18px] bg-rose px-4 py-3 text-[14px] text-rose-ink">
+        <p role="alert" className="rounded-[14px] bg-rose px-4 py-2.5 text-[14px] text-rose-ink">
           {error}
         </p>
       )}
@@ -535,7 +535,7 @@ function PasteListing({ onFill }: { onFill: (v: ListingFormValues) => void }) {
   ]
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       <TextArea
         label="Paste the WhatsApp message"
         rows={8}
@@ -546,7 +546,7 @@ function PasteListing({ onFill }: { onFill: (v: ListingFormValues) => void }) {
       />
       <section className="flex flex-col gap-2">
         <SectionTitle>What the CRM picked up</SectionTitle>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-[18px] border border-line p-4 text-[15px]">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-[14px] border border-line p-4 text-[14px]">
           {rows.map(([k, val]) => (
             <div key={k} className="contents">
               <dt className="text-text-3">{k}</dt>
@@ -554,7 +554,7 @@ function PasteListing({ onFill }: { onFill: (v: ListingFormValues) => void }) {
             </div>
           ))}
         </dl>
-        {existing && <p className="rounded-[18px] bg-mint px-4 py-3 text-[14px] text-mint-ink">This number already belongs to {existing.name}. The listing will be linked to them.</p>}
+        {existing && <p className="rounded-[14px] bg-mint px-4 py-2.5 text-[14px] text-mint-ink">This number already belongs to {existing.name}. The listing will be linked to them.</p>}
         <p className="text-[13px] text-text-3">You can check and change everything on the next step. The pasted text is kept in Notes.</p>
       </section>
       <Button variant="primary" disabled={!text.trim()} onClick={fill}>

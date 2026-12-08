@@ -89,7 +89,7 @@ export function AddMenu({ open, onClose }: { open: boolean; onClose: () => void 
       <ul className="grid gap-2 sm:grid-cols-2">
         {items.map((i) => (
           <li key={i.label}>
-            <button type="button" onClick={() => go(i.to)} className="flex min-h-14 w-full items-center gap-3 glass-card rounded-[18px] px-3 py-2 text-left text-[15px] font-medium hover:bg-white">
+            <button type="button" onClick={() => go(i.to)} className="flex min-h-12 w-full items-center gap-3 glass-card rounded-[18px] px-3 py-2 text-left text-[15px] font-medium hover:bg-white">
               <IconWell tone={i.tone} size={40}>
                 <i.icon size={18} strokeWidth={1.5} />
               </IconWell>
@@ -151,30 +151,30 @@ function Rail({ nav }: { nav: ReturnType<typeof useNav> }) {
     )
   }, [pathname, nav.length])
 
-  const tip = 'pointer-events-none absolute left-[60px] z-20 rounded-lg bg-ink px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100'
+  const tip = 'pointer-events-none absolute left-[54px] z-20 rounded-lg bg-ink px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100'
   return (
-    <aside className="glass fixed top-4 bottom-4 left-4 z-40 hidden w-[76px] flex-col items-center rounded-[26px] py-4 md:flex">
-      <NavLink to="/today" aria-label="Today" className="mb-5 rounded-full drop-shadow-[0_4px_6px_rgba(110,80,66,0.3)]">
-        <Logo size={48} />
+    <aside className="glass fixed top-3 bottom-3 left-3 z-40 hidden w-[68px] flex-col items-center rounded-[22px] py-3 md:flex">
+      <NavLink to="/today" aria-label="Today" className="mb-4 rounded-full drop-shadow-[0_4px_6px_rgba(110,80,66,0.3)]">
+        <Logo size={44} />
       </NavLink>
-      <nav aria-label="Main" ref={wrap} className="relative flex flex-col items-center gap-2">
-        <span ref={tile} aria-hidden className="nav-tile pointer-events-none absolute top-0 left-0 w-12 rounded-[15px] opacity-0" />
+      <nav aria-label="Main" ref={wrap} className="relative flex flex-col items-center gap-1.5">
+        <span ref={tile} aria-hidden className="nav-tile pointer-events-none absolute top-0 left-0 w-11 rounded-[13px] opacity-0" />
         {nav.map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
             aria-label={n.label}
             className={({ isActive }) =>
-              cx('group relative z-10 inline-flex size-12 items-center justify-center rounded-[15px] transition-colors', isActive ? 'text-white' : 'text-text-2 hover:bg-white/70 hover:text-ink')
+              cx('group relative z-10 inline-flex size-11 items-center justify-center rounded-[13px] transition-colors', isActive ? 'text-white' : 'text-text-2 hover:bg-white/70 hover:text-ink')
             }
           >
-            <n.icon size={20} strokeWidth={1.6} />
+            <n.icon size={19} strokeWidth={1.6} />
             <span className={tip}>{n.label}</span>
           </NavLink>
         ))}
       </nav>
       <div className="flex-1" />
-      <button type="button" onClick={() => signOut()} aria-label="Sign Out" className="group relative inline-flex size-12 items-center justify-center rounded-[15px] text-text-2 transition-colors hover:bg-white/70 hover:text-ink">
+      <button type="button" onClick={() => signOut()} aria-label="Sign Out" className="group relative inline-flex size-11 items-center justify-center rounded-[13px] text-text-2 transition-colors hover:bg-white/70 hover:text-ink">
         <LogOut size={19} strokeWidth={1.6} />
         <span className={tip}>Sign Out</span>
       </button>
@@ -186,10 +186,10 @@ function TopBar({ onAdd }: { onAdd: () => void }) {
   const { email, role } = useAuth()
   const [account, setAccount] = useState(false)
   return (
-    <div className="flex items-center justify-between gap-3 pt-[max(1rem,env(safe-area-inset-top))] md:pt-6">
+    <div className="flex items-center justify-between gap-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-4">
       <div className="flex min-w-0 items-center gap-3">
         <span className="md:hidden">
-          <Logo size={42} />
+          <Logo size={38} />
         </span>
         <div className="min-w-0 leading-tight">
           <div className="truncate text-[15px] font-semibold">{OWNER_NAME}</div>
@@ -198,11 +198,11 @@ function TopBar({ onAdd }: { onAdd: () => void }) {
       </div>
 
       <div className="flex items-center gap-2">
-        <div className="glass-card hidden items-center gap-2 rounded-[14px] py-1.5 pr-2 pl-3.5 lg:flex">
+        <div className="glass-card hidden items-center gap-2 rounded-[12px] py-1 pr-1.5 pl-3 lg:flex">
           <span className="max-w-[200px] truncate text-[13px] text-text-2">{email}</span>
           <Chip tone="brand">{role === 'admin' ? 'Full access' : 'View, add, edit'}</Chip>
         </div>
-        <button type="button" onClick={() => setAccount(true)} aria-label="Account" className="glass-card inline-flex size-11 items-center justify-center rounded-[14px] lg:hidden">
+        <button type="button" onClick={() => setAccount(true)} aria-label="Account" className="glass-card inline-flex size-10 items-center justify-center rounded-[12px] lg:hidden">
           <UserRound size={19} strokeWidth={1.5} />
         </button>
         <span className="hidden md:inline-flex">
@@ -251,15 +251,15 @@ export function PageShell({ label, title, sub, actions, children }: { label?: st
   const [adding, setAdding] = useState(false)
   const nav = useNav()
   return (
-    <div className="min-h-dvh pb-32 md:pb-16 md:pl-[100px]">
+    <div className="min-h-dvh pb-28 md:pb-10 md:pl-[92px]">
       <Rail nav={nav} />
       <div className="mx-auto max-w-6xl px-4 md:px-8">
         <TopBar onAdd={() => setAdding(true)} />
-        <div className="mt-6 mb-6 flex flex-col gap-4 md:mt-8 md:flex-row md:items-end md:justify-between">
+        <div className="mt-4 mb-4 flex flex-col gap-3 md:mt-5 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
-            {label && <div className="text-[14px] font-medium text-text-2">{label}</div>}
-            <h1 className="text-[28px] leading-tight font-semibold tracking-tight md:text-[34px]">{title}</h1>
-            {sub && <div className="mt-1 text-[15px] text-text-2">{sub}</div>}
+            {label && <div className="text-[13px] font-medium text-text-2">{label}</div>}
+            <h1 className="text-[24px] leading-tight font-semibold tracking-tight md:text-[28px]">{title}</h1>
+            {sub && <div className="mt-0.5 text-[14px] text-text-2">{sub}</div>}
           </div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>

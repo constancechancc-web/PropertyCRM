@@ -41,8 +41,8 @@ export function Button({
       type="button"
       {...rest}
       className={cx(
-        'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        size === 'sm' ? 'px-4 text-[14px]' : 'px-5 text-[15px]',
+        'inline-flex min-h-11 md:min-h-9 shrink-0 items-center justify-center gap-2 rounded-full font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+        size === 'sm' ? 'px-3.5 text-[13.5px]' : 'px-4 text-[14px]',
         VARIANT[variant],
         className,
       )}
@@ -59,7 +59,7 @@ export function LinkButton({ href, variant = 'outline', icon, children, classNam
       href={href}
       target="_blank"
       rel="noreferrer"
-      className={cx('inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium transition-colors', VARIANT[variant], className)}
+      className={cx('inline-flex min-h-11 md:min-h-9 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors', VARIANT[variant], className)}
     >
       {icon}
       {children}
@@ -74,7 +74,7 @@ export function Pill({ active, children, onClick, count, className }: { active?:
       aria-pressed={active}
       onClick={onClick}
       className={cx(
-        'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[14px] font-medium whitespace-nowrap transition-colors',
+        'inline-flex min-h-10 md:min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-medium whitespace-nowrap transition-colors',
         active ? 'border-brand bg-brand text-white shadow-[0_8px_16px_-8px_rgba(140,85,74,0.75)]' : 'border-white bg-white/75 text-text-2 shadow-[0_2px_8px_-4px_rgba(110,80,66,0.3)] hover:bg-white hover:text-ink',
         className,
       )}
@@ -105,7 +105,7 @@ export function Dot({ tone }: { tone: 'good' | 'bad' | 'warn' | 'plain' | 'none'
   return <span aria-hidden className={cx('inline-block size-2 shrink-0 rounded-full', c)} />
 }
 
-export function Avatar({ id, name, size = 44 }: { id: string; name: string | null | undefined; size?: number }) {
+export function Avatar({ id, name, size = 38 }: { id: string; name: string | null | undefined; size?: number }) {
   return (
     <span
       aria-hidden
@@ -117,7 +117,7 @@ export function Avatar({ id, name, size = 44 }: { id: string; name: string | nul
   )
 }
 
-export function IconWell({ children, tone = 2, size = 44 }: { children: ReactNode; tone?: number; size?: number }) {
+export function IconWell({ children, tone = 2, size = 36 }: { children: ReactNode; tone?: number; size?: number }) {
   return (
     <span aria-hidden style={{ width: size, height: size }} className={cx('inline-flex shrink-0 items-center justify-center rounded-full', PASTELS[tone % 6])}>
       {children}
@@ -127,8 +127,8 @@ export function IconWell({ children, tone = 2, size = 44 }: { children: ReactNod
 
 export function RoundLink({ to, label }: { to: string; label: string }) {
   return (
-    <Link to={to} aria-label={label} title={label} className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-white bg-white/80 text-ink shadow-[0_2px_8px_-4px_rgba(110,80,66,0.35)] transition-colors hover:bg-white">
-      <ArrowUpRight size={18} strokeWidth={1.5} />
+    <Link to={to} aria-label={label} title={label} className="inline-flex size-10 md:size-8 shrink-0 items-center justify-center rounded-full border border-white bg-white/80 text-ink shadow-[0_2px_8px_-4px_rgba(110,80,66,0.35)] transition-colors hover:bg-white">
+      <ArrowUpRight size={16} strokeWidth={1.5} />
     </Link>
   )
 }
@@ -137,7 +137,7 @@ export function RoundLink({ to, label }: { to: string; label: string }) {
 // Barcode chart: thin vertical lines, filled in status colours, the rest pale.
 // ---------------------------------------------------------------------------
 
-export function Barcode({ segments, total, bars = 40, height = 34, label }: { segments: { value: number; color: 'good' | 'bad' | 'warn' | 'brand' }[]; total: number; bars?: number; height?: number; label: string }) {
+export function Barcode({ segments, total, bars = 40, height = 24, label }: { segments: { value: number; color: 'good' | 'bad' | 'warn' | 'brand' }[]; total: number; bars?: number; height?: number; label: string }) {
   const sum = segments.reduce((s, x) => s + x.value, 0)
   const denom = Math.max(total, sum, 1)
   let remaining = bars
@@ -166,14 +166,14 @@ export function Barcode({ segments, total, bars = 40, height = 34, label }: { se
 // Form fields
 // ---------------------------------------------------------------------------
 
-const fieldCls = 'w-full min-h-12 rounded-[18px] border border-line bg-white px-4 py-2.5 text-[16px] text-ink placeholder:text-text-3 focus:border-brand focus:outline-none focus-visible:outline-2 focus-visible:outline-brand'
+const fieldCls = 'w-full min-h-11 md:min-h-10 rounded-[14px] border border-line bg-white px-3.5 py-2 text-[16px] md:text-[14px] text-ink placeholder:text-text-3 focus:border-brand focus:outline-none focus-visible:outline-2 focus-visible:outline-brand'
 
 export function Field({ label, hint, children, id }: { label: string; hint?: ReactNode; children: (id: string) => ReactNode; id?: string }) {
   const auto = useId()
   const fid = id ?? auto
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={fid} className="text-[14px] font-medium text-text-2">
+    <div className="flex flex-col gap-1">
+      <label htmlFor={fid} className="text-[13px] font-medium text-text-2">
         {label}
       </label>
       {children(fid)}
@@ -215,7 +215,7 @@ export function ChoicePills<T extends string>({ label, options, value, onChange,
   const selected = Array.isArray(value) ? value : value ? [value] : []
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-[14px] font-medium text-text-2">{label}</legend>
+      <legend className="mb-1 text-[13px] font-medium text-text-2">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => {
           const on = selected.includes(o.value)
@@ -242,12 +242,12 @@ export function ChoicePills<T extends string>({ label, options, value, onChange,
 // ---------------------------------------------------------------------------
 
 export function Card({ children, className, as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' }) {
-  return <As className={cx('glass-card rounded-[24px]', className)}>{children}</As>
+  return <As className={cx('glass-card rounded-[20px]', className)}>{children}</As>
 }
 
 export function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
+    <div className="flex flex-col items-center gap-3 px-6 py-8 text-center">
       <p className="max-w-sm text-[15px] text-text-2">{children}</p>
       {action}
     </div>
@@ -304,7 +304,7 @@ export function CopyButton({ text, label = 'Copy', done = 'Copied' }: { text: st
           toast("Couldn't copy. Select the text and copy it.", 'error')
         }
       }}
-      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-text-2 hover:bg-brand-soft hover:text-ink"
+      className="inline-flex size-10 md:size-8 shrink-0 items-center justify-center rounded-full text-text-2 hover:bg-brand-soft hover:text-ink"
     >
       <Copy size={17} strokeWidth={1.5} />
     </button>
@@ -330,11 +330,11 @@ export function DetailGrid({ items }: { items: [string, ReactNode][] }) {
   const shown = items.filter(([, v]) => v != null && v !== '' && v !== false)
   if (!shown.length) return null
   return (
-    <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-[18px] border border-line p-4">
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-[14px] border border-line p-3">
       {shown.map(([k, v]) => (
         <div key={k} className="min-w-0">
-          <dt className="text-[13px] text-text-3">{k}</dt>
-          <dd className="tnum text-[15px] break-words text-ink">{v}</dd>
+          <dt className="text-[12px] text-text-3">{k}</dt>
+          <dd className="tnum text-[14px] break-words text-ink">{v}</dd>
         </div>
       ))}
     </dl>
@@ -352,7 +352,7 @@ export function useAutoFocus<T extends HTMLElement>() {
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <h3 className="text-[16px] font-semibold">{children}</h3>
+      <h3 className="text-[15px] font-semibold">{children}</h3>
       {action}
     </div>
   )

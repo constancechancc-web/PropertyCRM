@@ -61,7 +61,7 @@ export default function Contacts() {
         </>
       }
     >
-      <Card className="flex flex-col gap-4 p-4 md:p-6">
+      <Card className="flex flex-col gap-3 p-4 md:p-5">
         <SearchBox value={q} onChange={setQ} placeholder="Search name, phone, notes" />
         <PillRow label="Role">
           <Pill active={role === 'all'} onClick={() => setFilter('role', null)}>
@@ -93,7 +93,7 @@ export default function Contacts() {
           <ul className="divide-y divide-line">
             {shown.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => open({ id: c.id })} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-page md:px-6">
+                <button type="button" onClick={() => open({ id: c.id })} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-page md:px-5">
                   <Avatar id={c.id} name={c.name} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[16px] font-medium">{c.name}</div>
@@ -150,13 +150,13 @@ function ContactDetail({ contact }: { contact: Contact }) {
   const leads = db.leads.filter((l) => l.contact_id === contact.id)
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
       <div className="flex items-start gap-3">
         <Avatar id={contact.id} name={contact.name} size={56} />
         <div className="min-w-0 flex-1">
-          <div className="text-[22px] leading-tight font-semibold break-words">{contact.name}</div>
+          <div className="text-[20px] leading-tight font-semibold break-words">{contact.name}</div>
           {contact.phone && (
-            <div className="tnum flex items-center text-[15px] text-text-2">
+            <div className="tnum flex items-center text-[14px] text-text-2">
               {contact.phone}
               <CopyButton text={contact.phone} label="Copy Phone" done="Phone copied" />
             </div>
@@ -184,7 +184,7 @@ function ContactDetail({ contact }: { contact: Contact }) {
       {contact.note && (
         <section className="flex flex-col gap-2">
           <SectionTitle>Notes</SectionTitle>
-          <p className="rounded-[18px] bg-page px-4 py-3 text-[15px] break-words whitespace-pre-wrap">{contact.note}</p>
+          <p className="rounded-[14px] bg-page px-4 py-2.5 text-[14px] break-words whitespace-pre-wrap">{contact.note}</p>
         </section>
       )}
 
@@ -199,7 +199,7 @@ function ContactDetail({ contact }: { contact: Contact }) {
           Listings They Own
         </SectionTitle>
         {listings.length ? (
-          <ul className="divide-y divide-line overflow-hidden rounded-[18px] border border-line">
+          <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line">
             {listings.map((l) => (
               <ListingRow key={l.id} listing={l} matchCount={byListing.get(l.id)?.length ?? 0} onClick={() => nav(`/listings?id=${l.id}`)} />
             ))}
@@ -220,7 +220,7 @@ function ContactDetail({ contact }: { contact: Contact }) {
           Their Enquiries
         </SectionTitle>
         {leads.length ? (
-          <ul className="divide-y divide-line overflow-hidden rounded-[18px] border border-line">
+          <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line">
             {leads.map((l) => (
               <LeadRow key={l.id} lead={l} contact={contact} onClick={() => nav(`/leads?id=${l.id}`)} />
             ))}
@@ -287,7 +287,7 @@ function ContactForm({ contact, onDone }: { contact?: Contact; onDone: (id?: str
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault()
         save()
@@ -295,12 +295,12 @@ function ContactForm({ contact, onDone }: { contact?: Contact; onDone: (id?: str
     >
       <TextInput label="Name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
       <TextInput label="WhatsApp Number" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="012-345 6789" autoComplete="off" />
-      {dupe && <p className="rounded-[18px] bg-butter px-4 py-3 text-[14px] text-butter-ink">This number already belongs to {dupe.name}.</p>}
+      {dupe && <p className="rounded-[14px] bg-butter px-4 py-2.5 text-[14px] text-butter-ink">This number already belongs to {dupe.name}.</p>}
       <ChoicePills label="Race" options={RACES.map((r) => ({ value: r, label: r }))} value={race} onChange={(r) => setRace((r as Race) ?? null)} />
       <ChoicePills label="Role" multi options={CONTACT_ROLES.map((r) => ({ value: r, label: CONTACT_ROLE_LABEL[r] }))} value={roles} onChange={(r) => setRoles((r as ContactRole[]) ?? [])} />
       <TextArea label="Notes" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
       {error && (
-        <p role="alert" className="rounded-[18px] bg-rose px-4 py-3 text-[14px] text-rose-ink">
+        <p role="alert" className="rounded-[14px] bg-rose px-4 py-2.5 text-[14px] text-rose-ink">
           {error}
         </p>
       )}

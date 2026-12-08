@@ -23,10 +23,10 @@ export function ContactPicker({ label, contacts, value, onChange }: { label: str
     return (
       <Field label={label}>
         {() => (
-          <div className="flex items-center gap-3 rounded-[18px] border border-line p-3">
+          <div className="flex items-center gap-3 rounded-[14px] border border-line p-3">
             {c && <Avatar id={c.id} name={c.name} size={40} />}
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[15px] font-medium">{c?.name ?? 'Contact'}</div>
+              <div className="truncate text-[14px] font-medium">{c?.name ?? 'Contact'}</div>
               <div className="tnum truncate text-[13px] text-text-2">{c?.phone}</div>
             </div>
             <Button size="sm" onClick={() => onChange({ mode: 'none' })}>
@@ -41,12 +41,12 @@ export function ContactPicker({ label, contacts, value, onChange }: { label: str
   if (value.mode === 'new') {
     const dupe = value.phone.replace(/\D/g, '').length >= 9 ? contacts.find((c) => samePhone(c.phone, value.phone)) : undefined
     return (
-      <fieldset className="flex flex-col gap-3 rounded-[18px] border border-line p-4">
+      <fieldset className="flex flex-col gap-3 rounded-[14px] border border-line p-4">
         <legend className="px-1 text-[14px] font-medium text-text-2">{label}: New Contact</legend>
         <TextInput label="Name" value={value.name} onChange={(e) => onChange({ ...value, name: e.target.value })} autoComplete="off" />
         <TextInput label="WhatsApp Number" inputMode="tel" value={value.phone} onChange={(e) => onChange({ ...value, phone: e.target.value })} placeholder="012-345 6789" autoComplete="off" />
         {dupe && (
-          <div className="flex flex-wrap items-center gap-2 rounded-[18px] bg-butter px-4 py-3 text-[14px] text-butter-ink">
+          <div className="flex flex-wrap items-center gap-2 rounded-[14px] bg-butter px-4 py-2.5 text-[14px] text-butter-ink">
             This number belongs to {dupe.name}.
             <Button size="sm" variant="outline" onClick={() => onChange({ mode: 'existing', id: dupe.id })}>
               Use {dupe.name}
@@ -73,16 +73,16 @@ export function ContactPicker({ label, contacts, value, onChange }: { label: str
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search name or phone"
-            className="min-h-12 w-full rounded-[18px] border border-line bg-white px-4 text-[16px] placeholder:text-text-3 focus:border-brand focus:outline-none"
+            className="min-h-12 w-full rounded-[14px] border border-line bg-white px-4 text-[16px] placeholder:text-text-3 focus:border-brand focus:outline-none"
             autoComplete="off"
           />
           {results.length > 0 && (
-            <ul className="flex flex-col rounded-[18px] border border-line">
+            <ul className="flex flex-col rounded-[14px] border border-line">
               {results.map((c) => (
                 <li key={c.id}>
                   <button type="button" onClick={() => onChange({ mode: 'existing', id: c.id })} className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left hover:bg-brand-soft">
                     <Avatar id={c.id} name={c.name} size={34} />
-                    <span className="min-w-0 flex-1 truncate text-[15px]">{c.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-[14px]">{c.name}</span>
                     <span className="tnum text-[13px] text-text-3">{c.phone}</span>
                   </button>
                 </li>

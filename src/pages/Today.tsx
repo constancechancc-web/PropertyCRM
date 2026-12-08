@@ -40,24 +40,24 @@ function Summary({
   to: string
 }) {
   return (
-    <Card as="article" className="flex flex-col gap-4 p-5 md:p-6">
+    <Card as="article" className="flex flex-col gap-2.5 p-4">
       <div className="flex items-center gap-3">
         <IconWell tone={tone}>{icon}</IconWell>
         <div className="min-w-0">
-          <h2 className="truncate text-[16px] font-semibold">{title}</h2>
-          <div className="truncate text-[13px] text-text-3">{sub}</div>
+          <h2 className="truncate text-[14.5px] font-semibold">{title}</h2>
+          <div className="truncate text-[12px] text-text-3">{sub}</div>
         </div>
       </div>
       <div className="flex items-end justify-between gap-3">
-        <div className="tnum text-[52px] leading-none font-light tracking-tight">{fmtNumber(value)}</div>
-        <div className="flex items-center gap-1.5 pb-1.5 text-[13.5px] text-text-2">
+        <div className="tnum text-[38px] leading-none font-light tracking-tight">{fmtNumber(value)}</div>
+        <div className="flex items-center gap-1.5 pb-1 text-[12.5px] text-text-2">
           <Dot tone={status.tone} />
           {status.text}
         </div>
       </div>
       {bar}
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[13.5px] text-text-2">{footer}</span>
+        <span className="text-[12.5px] text-text-2">{footer}</span>
         <RoundLink to={to} label={`Open ${title}`} />
       </div>
     </Card>
@@ -79,7 +79,7 @@ function Ring({ done, total }: { done: number; total: number }) {
   const c = 2 * Math.PI * 42
   const k = total ? done / total : 0
   return (
-    <svg viewBox="0 0 100 100" className="size-[84px] shrink-0" aria-hidden>
+    <svg viewBox="0 0 100 100" className="size-[60px] shrink-0" aria-hidden>
       <circle cx="50" cy="50" r="42" fill="none" className="stroke-bar" strokeWidth="9" />
       {k > 0 && <circle cx="50" cy="50" r="42" fill="none" className="stroke-brand" strokeWidth="9" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - k)} transform="rotate(-90 50 50)" />}
     </svg>
@@ -156,13 +156,13 @@ function Planner({
   const total = contacted + due
 
   return (
-    <Card className="flex flex-col gap-4 p-5 md:p-6">
+    <Card className="flex flex-col gap-3 p-4 md:p-5">
       <SectionTitle>Planner</SectionTitle>
 
       <ul className="flex flex-col gap-1">
         {menu.map((x) => (
           <li key={x.label}>
-            <button type="button" onClick={() => nav(x.to)} className="flex min-h-11 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[14.5px] text-text-2 transition-colors hover:bg-white hover:text-ink">
+            <button type="button" onClick={() => nav(x.to)} className="flex min-h-10 md:min-h-9 w-full items-center gap-3 rounded-[12px] px-2.5 text-left text-[13.5px] text-text-2 transition-colors hover:bg-white hover:text-ink">
               <x.icon size={18} strokeWidth={1.6} />
               <span className="flex-1">{x.label}</span>
               <span className="tnum min-w-7 rounded-[8px] bg-mist px-2 py-0.5 text-center text-[12.5px] font-semibold text-ink">{x.n}</span>
@@ -172,12 +172,12 @@ function Planner({
         ))}
       </ul>
 
-      <div className="glass-card flex items-center gap-4 rounded-[20px] p-4">
+      <div className="glass-card flex items-center gap-3 rounded-[16px] p-3">
         <Ring done={contacted} total={total} />
         <div className="min-w-0">
           {total ? (
             <>
-              <div className="tnum text-[26px] leading-tight font-semibold tracking-tight">
+              <div className="tnum text-[20px] leading-tight font-semibold tracking-tight">
                 {contacted} of {total}
               </div>
               <div className="text-[13.5px] text-text-2">follow-ups done today</div>
@@ -190,7 +190,7 @@ function Planner({
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between px-1">
-          <h3 className="text-[15px] font-medium" aria-live="polite">
+          <h3 className="text-[14px] font-medium" aria-live="polite">
             {MONTH_NAMES[Number(month.slice(5, 7)) - 1]} {month.slice(0, 4)}
           </h3>
           <div className="flex items-center gap-1">
@@ -208,7 +208,7 @@ function Planner({
           </div>
         </div>
 
-        <div className="glass-card grid grid-cols-7 gap-1 rounded-[20px] p-3 text-center">
+        <div className="glass-card grid grid-cols-7 gap-0.5 rounded-[16px] p-2.5 text-center">
           {WEEKDAYS.map((w) => (
             <div key={w} className="pb-1 text-[11.5px] text-text-3">
               {w}
@@ -230,7 +230,7 @@ function Planner({
                 aria-pressed={isPicked}
                 onClick={() => setPicked(d)}
                 className={cx(
-                  'tnum relative flex h-10 flex-col items-center justify-center rounded-[11px] text-[13.5px] transition-colors',
+                  'tnum relative flex h-9 md:h-8 flex-col items-center justify-center rounded-[10px] text-[13px] transition-colors',
                   isToday ? 'nav-tile font-semibold text-white' : isPicked ? 'bg-mist font-semibold text-ink' : other ? 'text-text-3/70 hover:bg-white' : 'text-ink hover:bg-white',
                 )}
               >
@@ -255,7 +255,7 @@ function Planner({
       <div className="flex flex-col gap-2">
         <h3 className="px-1 text-[13px] font-medium text-text-3">{picked === today ? 'Today' : fmtDate(picked)}</h3>
         {day && (day.leads.length || day.rent.length) ? (
-          <ul className="divide-y divide-line overflow-hidden rounded-[18px] border border-line bg-white/50">
+          <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-white/50">
             {day.leads.map(renderLead)}
             {day.rent.map(renderRent)}
           </ul>
@@ -321,7 +321,7 @@ export default function Today() {
     leads.length > 0 && (
       <div className="flex flex-col gap-1">
         <h3 className="px-1 text-[13px] font-medium text-text-3">{title}</h3>
-        <ul className="divide-y divide-line overflow-hidden rounded-[18px] border border-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line">
           {leads.map((l) => (
             <LeadRow key={l.id} lead={l} contact={l.contact_id ? contacts.get(l.contact_id) : undefined} onClick={() => nav(`/leads?id=${l.id}`)} />
           ))}
@@ -332,12 +332,12 @@ export default function Today() {
   return (
     <PageShell label="Today's overview" title={`${greeting(now)}, Constance`} sub={fmtLongDate(now)}>
       {s.examples && (
-        <Card className="mb-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
+        <Card className="mb-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between md:px-5">
           <div className="flex items-center gap-3">
             <IconWell tone={3} size={40}>
               <Sparkles size={18} strokeWidth={1.5} />
             </IconWell>
-            <p className="text-[15px] text-text-2">The CRM has some example records so you can try things out.</p>
+            <p className="text-[14px] text-text-2">The CRM has some example records so you can try things out.</p>
           </div>
           {admin && (
             <Button
@@ -354,9 +354,9 @@ export default function Today() {
         </Card>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-[1fr_380px]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <Summary
               icon={<CalendarClock size={20} strokeWidth={1.5} />}
               tone={0}
@@ -442,7 +442,7 @@ export default function Today() {
             />
           </div>
 
-          <Card className="flex flex-col gap-4 p-5 md:p-6">
+          <Card className="flex flex-col gap-3 p-4 md:p-5">
             <SectionTitle>Pipeline</SectionTitle>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {STAGES.map((st) => {
@@ -452,10 +452,10 @@ export default function Today() {
                     key={st}
                     type="button"
                     onClick={() => nav(`/leads?stage=${encodeURIComponent(st)}`)}
-                    className="flex min-h-11 flex-col gap-2 rounded-[18px] border border-line p-3.5 text-left transition-colors hover:border-brand/40 hover:bg-brand-soft/40"
+                    className="flex min-h-11 flex-col gap-1.5 rounded-[14px] border border-line p-3 text-left transition-colors hover:border-brand/40 hover:bg-brand-soft/40"
                   >
                     <span className="text-[13.5px] text-text-2">{st}</span>
-                    <span className="tnum text-[28px] leading-none font-light">{n}</span>
+                    <span className="tnum text-[22px] leading-none font-light">{n}</span>
                     <Barcode bars={20} height={18} label={`${n} of ${db.leads.length} leads`} total={db.leads.length} segments={[{ value: n, color: st === 'Lost' ? 'bad' : 'good' }]} />
                   </button>
                 )
@@ -464,7 +464,7 @@ export default function Today() {
           </Card>
         </div>
 
-        <div className="order-first flex min-w-0 flex-col gap-4 lg:order-none">
+        <div className="order-first flex min-w-0 flex-col gap-3 lg:order-none">
           <Planner
             today={today}
             leads={s.open}
@@ -477,10 +477,10 @@ export default function Today() {
             renderLead={(l) => <LeadRow key={l.id} lead={l} contact={l.contact_id ? contacts.get(l.contact_id) : undefined} onClick={() => nav(`/leads?id=${l.id}`)} />}
             renderRent={(t) => (
               <li key={`rent-${t.id}`}>
-                <button type="button" onClick={() => nav(`/tenancy?id=${t.id}`)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-page">
+                <button type="button" onClick={() => nav(`/tenancy?id=${t.id}`)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-page">
                   <Avatar id={t.id} name={t.tenant_name} size={38} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-medium">{t.tenant_name}</span>
+                    <span className="block truncate text-[14px] font-medium">{t.tenant_name}</span>
                     <span className="block truncate text-[13px] text-text-2">Rent due{t.rent ? ` · RM ${fmtNumber(t.rent)}` : ''}</span>
                   </span>
                 </button>
@@ -488,7 +488,7 @@ export default function Today() {
             )}
           />
 
-          <Card className="flex flex-col gap-4 p-5 md:p-6">
+          <Card className="flex flex-col gap-3 p-4 md:p-5">
             <SectionTitle action={<RoundLink to="/leads" label="Open Leads" />}>Follow-ups</SectionTitle>
             {s.overdue.length + s.dueToday.length + s.next7.length === 0 ? (
               <p className="text-[14px] text-text-2">No follow-ups in the next 7 days.</p>
@@ -501,16 +501,16 @@ export default function Today() {
             )}
           </Card>
 
-          <Card className="flex flex-col gap-4 p-5 md:p-6">
+          <Card className="flex flex-col gap-3 p-4 md:p-5">
             <SectionTitle action={<RoundLink to="/tenancy?show=due" label="Open Tenancy Reminders" />}>Rent Due</SectionTitle>
             {s.rentDue.length ? (
-              <ul className="divide-y divide-line overflow-hidden rounded-[18px] border border-line">
+              <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line">
                 {s.rentDue.map(({ t, st }) => (
                   <li key={t.id}>
-                    <button type="button" onClick={() => nav(`/tenancy?id=${t.id}`)} className="flex w-full items-center gap-3 px-3 py-3 text-left hover:bg-page">
+                    <button type="button" onClick={() => nav(`/tenancy?id=${t.id}`)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-page">
                       <Avatar id={t.id} name={t.tenant_name} size={38} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-medium">{t.tenant_name}</span>
+                        <span className="block truncate text-[14px] font-medium">{t.tenant_name}</span>
                         <span className="block truncate text-[13px] text-text-2">{t.address}</span>
                       </span>
                       <RentLine s={st} />

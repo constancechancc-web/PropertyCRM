@@ -41,7 +41,7 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
 
   if (!open) return null
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
+    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-5">
       <div className="anim-fade absolute inset-0 bg-ink/30" onClick={onClose} aria-hidden />
       <div
         ref={panel}
@@ -51,7 +51,7 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
         tabIndex={-1}
         className={`anim-sheet relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-card focus:outline-none md:max-h-[88vh] md:rounded-[28px] ${wide ? 'md:max-w-[760px]' : 'md:max-w-[620px]'}`}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 md:px-7">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-2.5 md:px-7">
           <span aria-hidden className="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-line md:hidden" />
           <h2 className="truncate pt-1 text-[18px] font-semibold">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-brand-soft">

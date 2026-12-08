@@ -56,7 +56,7 @@ function SalesPage() {
         </Button>
       }
     >
-      <Card className="flex flex-col gap-4 p-4 md:p-6">
+      <Card className="flex flex-col gap-3 p-4 md:p-5">
         <PillRow label="View">
           <Pill active={view === 'dashboard'} onClick={() => setFilter('view', null)}>
             Dashboard
@@ -104,9 +104,9 @@ function Stat({ icon, tone, title, value, sub, children }: { icon: ReactNode; to
         <IconWell tone={tone} size={40}>
           {icon}
         </IconWell>
-        <h2 className="text-[15px] font-semibold">{title}</h2>
+        <h2 className="text-[14px] font-semibold">{title}</h2>
       </div>
-      <div className="tnum text-[34px] leading-none font-light tracking-tight md:text-[40px]">{value}</div>
+      <div className="tnum text-[34px] leading-none font-light tracking-tight md:text-[32px]">{value}</div>
       {sub && <div className="text-[13.5px] text-text-2">{sub}</div>}
       {children}
     </Card>
@@ -132,7 +132,7 @@ function Delta({ now, before, money }: { now: number; before: number; money?: bo
   const fmt = (n: number) => (money ? rm(n) : fmtNumber(n))
   return (
     <div className="flex flex-col">
-      <span className="tnum text-[22px] font-light">{fmt(now)}</span>
+      <span className="tnum text-[20px] font-light">{fmt(now)}</span>
       <span className="flex items-center gap-1 text-[12.5px] text-text-2">
         {c == null ? (
           <>vs {fmt(before)}</>
@@ -173,8 +173,8 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
     )
 
   return (
-    <div className="mt-4 flex flex-col gap-4">
-      <h2 className="px-1 text-[15px] font-medium text-text-2">{label}</h2>
+    <div className="mt-4 flex flex-col gap-3">
+      <h2 className="px-1 text-[14px] font-medium text-text-2">{label}</h2>
 
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Stat icon={<Target size={18} strokeWidth={1.5} />} tone={3} title="Forecast" value={fmtNumber(s.forecast.count)} sub={`${rm(s.forecast.commission)} commission expected`} />
@@ -191,7 +191,7 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
         </Stat>
       </div>
 
-      <Card className="flex flex-col gap-4 p-5 md:p-6">
+      <Card className="flex flex-col gap-3 p-4 md:p-5">
         <SectionTitle>Commission</SectionTitle>
         <div className="grid grid-cols-3 gap-3">
           {[
@@ -204,7 +204,7 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
                 <Dot tone={t as 'good' | 'warn' | 'none'} />
                 {l}
               </div>
-              <div className="tnum truncate text-[22px] font-light md:text-[28px]">{rm(v as number)}</div>
+              <div className="tnum truncate text-[20px] font-light md:text-[28px]">{rm(v as number)}</div>
             </div>
           ))}
         </div>
@@ -221,7 +221,7 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
         </p>
       </Card>
 
-      <Card className="flex flex-col gap-4 p-5 md:p-6">
+      <Card className="flex flex-col gap-3 p-4 md:p-5">
         <SectionTitle>Month By Month · {period.year}</SectionTitle>
         <div className="flex items-end justify-between gap-1" style={{ height: 120 }} role="img" aria-label={`Deals per month in ${period.year}`}>
           {months.map((m) => (
@@ -239,7 +239,7 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
             </div>
           ))}
         </div>
-        <div className="flex flex-wrap gap-4 text-[13px] text-text-2">
+        <div className="flex flex-wrap gap-3 text-[13px] text-text-2">
           <span className="flex items-center gap-1.5">
             <Dot tone="warn" /> Forecast
           </span>
@@ -250,7 +250,7 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
             <Dot tone="bad" /> Gone
           </span>
         </div>
-        <ul className="divide-y divide-line rounded-[18px] border border-line text-[14px]">
+        <ul className="divide-y divide-line rounded-[14px] border border-line text-[14px]">
           {months
             .filter((m) => m.forecast || m.converted || m.gone || m.claimed)
             .map((m) => (
@@ -267,8 +267,8 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
         </ul>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="flex flex-col gap-4 p-5 md:p-6">
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Card className="flex flex-col gap-3 p-4 md:p-5">
           <SectionTitle>Why Deals Were Lost</SectionTitle>
           {reasons.length ? (
             <ul className="flex flex-col gap-3">
@@ -281,7 +281,7 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
           )}
         </Card>
 
-        <Card className="flex flex-col gap-4 p-5 md:p-6">
+        <Card className="flex flex-col gap-3 p-4 md:p-5">
           <SectionTitle>Mix Of Converted Deals</SectionTitle>
           {byType.length ? (
             <>
@@ -302,9 +302,9 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
         </Card>
       </div>
 
-      <Card className="flex flex-col gap-5 p-5 md:p-6">
+      <Card className="flex flex-col gap-3 p-4 md:p-5">
         <SectionTitle>How You're Improving</SectionTitle>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <div>
             <div className="text-[13px] text-text-3">Converted, {MONTHS[cm.month - 1]}</div>
             <Delta now={thisM.converted.count} before={lastM.converted.count} />
@@ -327,9 +327,9 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
         </p>
         <div className="flex items-baseline gap-2">
           <span className="text-[14px] text-text-2">Average days to close in {label}:</span>
-          <span className="tnum text-[22px] font-light">{s.avgDaysToClose == null ? '–' : `${s.avgDaysToClose} days`}</span>
+          <span className="tnum text-[20px] font-light">{s.avgDaysToClose == null ? '–' : `${s.avgDaysToClose} days`}</span>
         </div>
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-3 lg:grid-cols-2">
           <div className="flex flex-col gap-3">
             <h3 className="text-[14px] font-medium">Areas That Close Best</h3>
             {bestAreas.length ? (
@@ -386,7 +386,7 @@ function DealList({ deals }: { deals: SaleDeal[] }) {
 
   return (
     <>
-      <Card className="mt-4 flex flex-col gap-4 p-4 md:p-6">
+      <Card className="mt-4 flex flex-col gap-3 p-4 md:p-5">
         <SearchBox value={q} onChange={setQ} placeholder="Search client, area, type, notes" />
         <PillRow label="Status">
           {[...DEAL_STATUSES, 'all' as const].map((st) => (
@@ -403,7 +403,7 @@ function DealList({ deals }: { deals: SaleDeal[] }) {
               const c = d.contact_id ? contacts.get(d.contact_id) : undefined
               return (
                 <li key={d.id}>
-                  <button type="button" onClick={() => open({ id: d.id })} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-page md:px-6">
+                  <button type="button" onClick={() => open({ id: d.id })} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-page md:px-5">
                     <Avatar id={c?.id ?? d.id} name={c?.name ?? d.area ?? '?'} />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[16px] font-medium">{c?.name ?? d.address ?? 'Deal'}</div>
@@ -412,7 +412,7 @@ function DealList({ deals }: { deals: SaleDeal[] }) {
                       </div>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                      <span className="tnum text-[15px] font-semibold">{d.commission != null ? rm(d.commission) : '–'}</span>
+                      <span className="tnum text-[14px] font-semibold">{d.commission != null ? rm(d.commission) : '–'}</span>
                       <span className="flex items-center gap-1.5 text-[12.5px] text-text-2">
                         <Dot tone={STATUS_TONE[d.status]} />
                         {DEAL_STATUS_LABEL[d.status]}
@@ -471,7 +471,7 @@ function DealDetail({ deal: d }: { deal: SaleDeal }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Chip tone={d.deal === 'rent' ? 4 : 0}>{d.deal === 'rent' ? 'Rent' : 'Sale'}</Chip>
@@ -481,7 +481,7 @@ function DealDetail({ deal: d }: { deal: SaleDeal }) {
             {DEAL_STATUS_LABEL[d.status]}
           </span>
         </div>
-        <div className="tnum text-[40px] leading-none font-light tracking-tight">{d.commission != null ? rmFull(d.commission) : 'No commission set'}</div>
+        <div className="tnum text-[32px] leading-none font-light tracking-tight">{d.commission != null ? rmFull(d.commission) : 'No commission set'}</div>
         <div className="text-[14px] text-text-2">
           Commission{d.price != null ? ` on ${d.deal === 'rent' ? `${rmFull(d.price)} /mo` : rmFull(d.price)}` : ''}
           {d.status === 'claimed' && d.claimed_amount != null ? ` · claimed ${rmFull(d.claimed_amount)}` : ''}
@@ -536,7 +536,7 @@ function DealDetail({ deal: d }: { deal: SaleDeal }) {
         </div>
 
         {action && (
-          <div className="flex flex-col gap-4 rounded-[18px] border border-line bg-page p-4">
+          <div className="flex flex-col gap-3 rounded-[14px] border border-line bg-page p-4">
             {action === 'gone' && (
               <ChoicePills label="Why Was It Lost?" options={GONE_REASONS.map((r) => ({ value: r, label: r }))} value={reason} onChange={(r) => setReason((r as string) ?? null)} />
             )}
@@ -591,7 +591,7 @@ function DealDetail({ deal: d }: { deal: SaleDeal }) {
           )}
         </div>
       )}
-      {d.note && <p className="rounded-[18px] bg-page px-4 py-3 text-[15px] break-words whitespace-pre-wrap">{d.note}</p>}
+      {d.note && <p className="rounded-[14px] bg-page px-4 py-2.5 text-[14px] break-words whitespace-pre-wrap">{d.note}</p>}
 
       <ConfirmButton
         label="Delete Deal"
@@ -713,13 +713,13 @@ function DealForm({ deal, fromLead, fromListing, onDone }: { deal?: SaleDeal; fr
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault()
         save()
       }}
     >
-      {(lead || listing) && <p className="rounded-[18px] bg-brand-soft px-4 py-3 text-[14px] text-brand-ink">Filled in from the {lead ? 'lead' : 'listing'}. Check the details and add the commission.</p>}
+      {(lead || listing) && <p className="rounded-[14px] bg-brand-soft px-4 py-2.5 text-[14px] text-brand-ink">Filled in from the {lead ? 'lead' : 'listing'}. Check the details and add the commission.</p>}
       <ContactPicker label="Client" contacts={db.contacts} value={v.contact} onChange={(c) => set('contact', c)} />
       <ChoicePills
         label="Sale Or Rent"

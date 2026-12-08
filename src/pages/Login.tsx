@@ -21,16 +21,16 @@ export default function Login() {
   return (
     <div className="hero relative flex min-h-dvh items-center justify-center overflow-hidden p-4">
       <GlassFan />
-      <form onSubmit={submit} className="relative flex w-full max-w-[400px] flex-col gap-4 glass rounded-[36px] px-6 py-8 md:px-9 md:py-10">
+      <form onSubmit={submit} className="relative flex w-full max-w-[400px] flex-col gap-3 glass rounded-[36px] px-6 py-8 md:px-9 md:py-10">
         <div className="flex flex-col items-center gap-3 text-center">
           <Logo size={72} />
           <h1 className="text-[26px] font-semibold">Constance CRM</h1>
-          <p className="text-[15px] text-text-2">Sign in to see your leads and listings.</p>
+          <p className="text-[14px] text-text-2">Sign in to see your leads and listings.</p>
         </div>
         <TextInput label="Email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <TextInput label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         {message && (
-          <p role="alert" className="rounded-[18px] bg-rose px-4 py-3 text-[14px] text-rose-ink">
+          <p role="alert" className="rounded-[14px] bg-rose px-4 py-2.5 text-[14px] text-rose-ink">
             {message}
           </p>
         )}

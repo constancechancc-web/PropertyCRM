@@ -81,7 +81,7 @@ export default function Rent() {
         </Button>
       }
     >
-      <Card className="flex flex-col gap-4 p-4 md:p-6">
+      <Card className="flex flex-col gap-3 p-4 md:p-5">
         <SearchBox value={q} onChange={setQ} placeholder="Search tenant, address, phone" />
         <PillRow label="Show">
           {pills.map(([v, l]) => (
@@ -97,14 +97,14 @@ export default function Rent() {
           <ul className="divide-y divide-line">
             {shown.map(({ t, s }) => (
               <li key={t.id}>
-                <button type="button" onClick={() => open({ id: t.id })} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-page md:px-6">
+                <button type="button" onClick={() => open({ id: t.id })} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-page md:px-5">
                   <Avatar id={t.id} name={t.tenant_name} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[16px] font-medium">{t.tenant_name}</div>
                     <div className="line-clamp-2 text-[13.5px] text-text-2 md:truncate">{t.address}</div>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1.5">
-                    <span className="tnum text-[15px] font-semibold">{t.rent != null ? `RM ${fmtNumber(t.rent)} /mo` : '–'}</span>
+                    <span className="tnum text-[14px] font-semibold">{t.rent != null ? `RM ${fmtNumber(t.rent)} /mo` : '–'}</span>
                     <RentLine s={s} />
                     {s.endingSoon && t.end_date && <span className="text-[12px] text-text-3">Ends {fmtDate(t.end_date)}</span>}
                   </div>
@@ -166,12 +166,12 @@ function TenancyDetail({ tenancy: t }: { tenancy: Tenancy }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
       <div className="flex items-start gap-3">
         <Avatar id={t.id} name={t.tenant_name} size={56} />
         <div className="min-w-0 flex-1">
-          <div className="text-[22px] leading-tight font-semibold break-words">{t.tenant_name}</div>
-          <div className="text-[15px] break-words text-text-2">{t.address}</div>
+          <div className="text-[20px] leading-tight font-semibold break-words">{t.tenant_name}</div>
+          <div className="text-[14px] break-words text-text-2">{t.address}</div>
           <div className="mt-1.5">
             <RentLine s={s} />
           </div>
@@ -198,14 +198,14 @@ function TenancyDetail({ tenancy: t }: { tenancy: Tenancy }) {
       </div>
 
       {s.endingSoon && t.end_date && (
-        <p className="rounded-[18px] bg-butter px-4 py-3 text-[14px] text-butter-ink">
+        <p className="rounded-[14px] bg-butter px-4 py-2.5 text-[14px] text-butter-ink">
           Time to talk renewal: this tenancy ends on {fmtDate(t.end_date)} ({s.endsInDays} days from today).
         </p>
       )}
 
       <section className="flex flex-col gap-2">
         <SectionTitle>Message Preview</SectionTitle>
-        <pre className="rounded-[18px] bg-page px-4 py-3 font-sans text-[14.5px] break-words whitespace-pre-wrap">{message}</pre>
+        <pre className="rounded-[14px] bg-page px-4 py-2.5 font-sans text-[14.5px] break-words whitespace-pre-wrap">{message}</pre>
       </section>
 
       <DetailGrid
@@ -334,7 +334,7 @@ function TenancyForm({ tenancy, onDone }: { tenancy?: Tenancy; onDone: (id?: str
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault()
         save()
@@ -349,7 +349,7 @@ function TenancyForm({ tenancy, onDone }: { tenancy?: Tenancy; onDone: (id?: str
         {period === 'other' && (
           <TextInput label="Number Of Months" inputMode="numeric" value={otherMonths} onChange={(e) => setOtherMonths(e.target.value.replace(/\D/g, ''))} placeholder="e.g. 18" />
         )}
-        <div className="flex items-center gap-3 rounded-[18px] bg-brand-soft px-4 py-3 text-[15px] text-brand-ink">
+        <div className="flex items-center gap-3 rounded-[14px] bg-brand-soft px-4 py-2.5 text-[14px] text-brand-ink">
           <CalendarCheck size={18} strokeWidth={1.5} className="shrink-0" />
           {endDate ? (
             <span>
@@ -365,7 +365,7 @@ function TenancyForm({ tenancy, onDone }: { tenancy?: Tenancy; onDone: (id?: str
         <TextInput label="Rent Payment Date" inputMode="numeric" value={v.pay_day} onChange={(e) => set('pay_day', e.target.value)} placeholder="e.g. 7" hint="Day of the month. Set to the 7th day from the start; change it if needed." />
         <TextInput label="Rental (RM per month)" inputMode="decimal" value={v.rent} onChange={(e) => set('rent', e.target.value)} />
       </div>
-      <fieldset className="flex flex-col gap-4 rounded-[18px] border border-line p-4">
+      <fieldset className="flex flex-col gap-3 rounded-[14px] border border-line p-4">
         <legend className="px-1 text-[14px] font-medium text-text-2">Owner Bank Account</legend>
         <TextInput label="Account Holder Name" value={v.account_holder} onChange={(e) => set('account_holder', e.target.value)} />
         <TextInput label="Bank" list="banks" value={v.bank} onChange={(e) => set('bank', e.target.value)} hint="Pick from the list or type any bank." />
@@ -377,7 +377,7 @@ function TenancyForm({ tenancy, onDone }: { tenancy?: Tenancy; onDone: (id?: str
         <TextInput label="Account Number" inputMode="numeric" value={v.account_number} onChange={(e) => set('account_number', e.target.value)} />
       </fieldset>
       {error && (
-        <p role="alert" className="rounded-[18px] bg-rose px-4 py-3 text-[14px] text-rose-ink">
+        <p role="alert" className="rounded-[14px] bg-rose px-4 py-2.5 text-[14px] text-rose-ink">
           {error}
         </p>
       )}
