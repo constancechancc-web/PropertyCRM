@@ -154,7 +154,7 @@ function Rail({ nav }: { nav: ReturnType<typeof useNav> }) {
   const tip = 'pointer-events-none absolute left-[60px] z-20 rounded-lg bg-ink px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100'
   return (
     <aside className="glass fixed top-4 bottom-4 left-4 z-40 hidden w-[76px] flex-col items-center rounded-[26px] py-4 md:flex">
-      <NavLink to="/today" aria-label="Today" className="mb-5 overflow-hidden rounded-full shadow-[0_6px_14px_-6px_rgba(110,80,66,0.55)]">
+      <NavLink to="/today" aria-label="Today" className="mb-5 rounded-full drop-shadow-[0_4px_6px_rgba(110,80,66,0.3)]">
         <Logo size={48} />
       </NavLink>
       <nav aria-label="Main" ref={wrap} className="relative flex flex-col items-center gap-2">
