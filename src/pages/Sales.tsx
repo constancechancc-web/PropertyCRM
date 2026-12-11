@@ -326,7 +326,7 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
           Month figures compare with {MONTHS[lm.month - 1]} {lm.year}; year figures compare with the same dates in {cm.year - 1}.
         </p>
         <div className="flex items-baseline gap-2">
-          <span className="text-[14px] text-text-2">Average days to close in {label}:</span>
+          <span className="text-[14px] text-text-2">Average days from booking to converted in {label}:</span>
           <span className="tnum text-[20px] font-light">{s.avgDaysToClose == null ? '–' : `${s.avgDaysToClose} days`}</span>
         </div>
         <div className="grid gap-3 lg:grid-cols-2">
@@ -368,7 +368,7 @@ function dealDate(d: SaleDeal): string {
   if (d.status === 'claimed') return `Claimed ${fmtDate(d.claimed_date)}`
   if (d.status === 'converted') return `Converted ${fmtDate(d.converted_date)}`
   if (d.status === 'gone') return `Gone ${fmtDate(d.gone_date)}`
-  return d.expected_date ? `Expected ${fmtDate(d.expected_date)}` : `Added ${fmtDate(d.forecast_date)}`
+  return d.expected_date ? `Expected claim ${fmtDate(d.expected_date)}` : `Booked ${fmtDate(d.forecast_date)}`
 }
 
 function DealList({ deals }: { deals: SaleDeal[] }) {
@@ -568,8 +568,8 @@ function DealDetail({ deal: d }: { deal: SaleDeal }) {
           ['Deal Value', d.price != null ? (d.deal === 'rent' ? `${rmFull(d.price)} /mo` : rmFull(d.price)) : null],
           ['Area', d.area],
           ['Address', d.address ?? listing?.address],
-          ['Forecast On', fmtDate(d.forecast_date)],
-          ['Expected Close', fmtDate(d.expected_date)],
+          ['Booking Date', fmtDate(d.forecast_date)],
+          ['Expected Claim Date', fmtDate(d.expected_date)],
           ['Converted On', fmtDate(d.converted_date)],
           ['Lost On', fmtDate(d.gone_date)],
           ['Why Lost', d.gone_reason],
@@ -761,8 +761,8 @@ function DealForm({ deal, fromLead, fromListing, onDone }: { deal?: SaleDeal; fr
             )
           }
         />
-        <TextInput label="Forecast On" type="date" value={v.forecastDate} onChange={(e) => set('forecastDate', e.target.value)} hint="When this deal entered your pipeline." />
-        <TextInput label="Expected To Close" type="date" value={v.expectedDate} onChange={(e) => set('expectedDate', e.target.value)} />
+        <TextInput label="Booking Date" type="date" value={v.forecastDate} onChange={(e) => set('forecastDate', e.target.value)} hint="The day the buyer or tenant booked." />
+        <TextInput label="Expected Claim Date" type="date" value={v.expectedDate} onChange={(e) => set('expectedDate', e.target.value)} hint="When you expect to claim the commission." />
       </div>
       <TextArea label="Notes" rows={3} value={v.note} onChange={(e) => set('note', e.target.value)} />
       <div className="sticky bottom-0 -mx-1 flex gap-2 bg-card px-1 pt-2">
