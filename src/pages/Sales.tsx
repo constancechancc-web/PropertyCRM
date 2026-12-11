@@ -156,7 +156,7 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
   const bestAreas = closeRates(deals, period, (d) => d.area?.trim() || 'Area not set').slice(0, 5)
   const bestTypes = closeRates(deals, period, (d) => d.property_type || 'Type not set').slice(0, 5)
   const months = monthly(deals, period.year)
-  const maxMonth = Math.max(1, ...months.map((m) => Math.max(m.converted, m.gone, m.forecast)))
+  const maxMonth = Math.max(1, ...months.map((m) => Math.max(m.forecastComm, m.earned, m.goneComm)))
 
   const cm = { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) }
   const lm = previousMonth(cm)
@@ -223,34 +223,37 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
 
       <Card className="flex flex-col gap-3 p-4 md:p-5">
         <SectionTitle>Month By Month · {period.year}</SectionTitle>
-        <div className="flex items-end justify-between gap-1" style={{ height: 136 }} role="img" aria-label={`Deals per month in ${period.year}`}>
-          {months.map((m) => (
-            <div key={m.month} className={cx('flex h-full flex-1 flex-col items-center justify-end gap-1 pt-1', period.month === m.month && 'rounded-[10px] bg-brand-soft/60')}>
-              <div className="flex h-[112px] items-end gap-[3px] md:gap-[5px]">
-                {[
-                  [m.forecast, 'bg-warn', 'text-butter-ink'],
-                  [m.converted, 'bg-good', 'text-mint-ink'],
-                  [m.gone, 'bg-bad', 'text-rose-ink'],
-                ].map(([v, c, t], i) => (
-                  <span key={i} className="flex flex-col items-center gap-0.5">
-                    {(v as number) > 0 && <span className={cx('tnum text-[11px] leading-none font-semibold md:text-[12px]', t as string)}>{v}</span>}
-                    <span className={cx('w-[5px] rounded-full md:w-[8px]', (v as number) ? (c as string) : 'bg-bar')} style={{ height: `${Math.max(4, ((v as number) / maxMonth) * 92)}px` }} />
-                  </span>
-                ))}
+        <div className="flex items-end justify-between gap-1" style={{ height: 172 }} role="img" aria-label={`Commission per month in ${period.year}: forecast, converted and lost`}>
+          {months.map((m) => {
+            const bars: [number, string, string][] = [
+              [m.forecastComm, 'bg-warn', 'text-butter-ink'],
+              [m.earned, 'bg-good', 'text-mint-ink'],
+              [m.goneComm, 'bg-bad', 'text-rose-ink'],
+            ]
+            return (
+              <div key={m.month} className={cx('flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1 pt-1.5', period.month === m.month && 'rounded-[10px] bg-brand-soft/60')}>
+                <div className="hidden flex-col items-center leading-tight sm:flex">
+                  {bars.map(([v, , t], i) => v > 0 && <span key={i} className={cx('tnum text-[11px] font-semibold whitespace-nowrap md:text-[12px]', t)}>{shortAmount(v)}</span>)}
+                </div>
+                <div className="flex h-[96px] items-end gap-[3px] md:gap-[4px]">
+                  {bars.map(([v, c], i) => (
+                    <span key={i} className={cx('w-[5px] rounded-full md:w-[8px]', v ? c : 'bg-bar')} style={{ height: `${Math.max(4, (v / maxMonth) * 96)}px` }} />
+                  ))}
+                </div>
+                <span className="text-[11px] text-text-3">{MONTHS[m.month - 1].slice(0, 3)}</span>
               </div>
-              <span className="text-[11px] text-text-3">{MONTHS[m.month - 1].slice(0, 3)}</span>
-            </div>
-          ))}
+            )
+          })}
         </div>
         <div className="flex flex-wrap gap-3 text-[13px] text-text-2">
           <span className="flex items-center gap-1.5">
-            <Dot tone="warn" /> Forecast
+            <Dot tone="warn" /> Forecast commission
           </span>
           <span className="flex items-center gap-1.5">
-            <Dot tone="good" /> Converted
+            <Dot tone="good" /> Converted (earned)
           </span>
           <span className="flex items-center gap-1.5">
-            <Dot tone="bad" /> Gone
+            <Dot tone="bad" /> Gone (lost)
           </span>
         </div>
         <ul className="divide-y divide-line rounded-[14px] border border-line text-[14px]">
@@ -260,11 +263,9 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
               <li key={m.month} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5">
                 <span className="w-24 font-medium">{MONTHS[m.month - 1]}</span>
                 <span className="tnum text-text-2">
-                  {m.forecast} forecast · {m.converted} converted · {m.gone} gone
+                  {rm(m.forecastComm)} forecast · {rm(m.earned)} converted · {rm(m.goneComm)} gone
                 </span>
-                <span className="tnum">
-                  {rm(m.earned)} earned · {rm(m.claimed)} claimed
-                </span>
+                <span className="tnum">{rm(m.claimed)} claimed</span>
               </li>
             ))}
         </ul>

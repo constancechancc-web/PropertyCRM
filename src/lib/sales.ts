@@ -25,7 +25,7 @@ const sum = (xs: (number | null | undefined)[]) => xs.reduce<number>((s, x) => s
 export interface Summary {
   forecast: { count: number; commission: number; value: number }
   converted: { count: number; commission: number; value: number }
-  gone: { count: number }
+  gone: { count: number; commission: number }
   claimed: { count: number; amount: number }
   /** Commission on deals converted in this period that hasn't been claimed yet. */
   pending: number
@@ -44,7 +44,7 @@ export function summarize(deals: SaleDeal[], p: Period): Summary {
   return {
     forecast: { count: forecast.length, commission: sum(forecast.map((d) => d.commission)), value: sum(forecast.map((d) => d.price)) },
     converted: { count: won.length, commission: sum(won.map((d) => d.commission)), value: sum(won.map((d) => d.price)) },
-    gone: { count: gone.length },
+    gone: { count: gone.length, commission: sum(gone.map((d) => d.commission)) },
     claimed: { count: claimed.length, amount: sum(claimed.map((d) => d.claimed_amount)) },
     pending: sum(won.filter((d) => d.status === 'converted').map((d) => d.commission)),
     conversionRate: decided ? (won.length / decided) * 100 : null,
@@ -60,7 +60,7 @@ export function unclaimedTotal(deals: SaleDeal[]): number {
 export function monthly(deals: SaleDeal[], year: number) {
   return Array.from({ length: 12 }, (_, i) => {
     const s = summarize(deals, { year, month: i + 1 })
-    return { month: i + 1, forecast: s.forecast.count, converted: s.converted.count, gone: s.gone.count, earned: s.converted.commission, claimed: s.claimed.amount }
+    return { month: i + 1, forecast: s.forecast.count, converted: s.converted.count, gone: s.gone.count, forecastComm: s.forecast.commission, earned: s.converted.commission, goneComm: s.gone.commission, claimed: s.claimed.amount }
   })
 }
 
