@@ -670,8 +670,9 @@ function DealForm({ deal, fromLead, fromListing, onDone }: { deal?: SaleDeal; fr
       ? []
       : v.deal === 'rent'
         ? [
-            ['1 Month', price],
             ['Half Month', price / 2],
+            ['0.75 Month', price * 0.75],
+            ['1 Month', price],
             ['2 Months', price * 2],
           ]
         : [
