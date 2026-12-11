@@ -223,16 +223,19 @@ function Dashboard({ deals, period, today }: { deals: SaleDeal[]; period: Period
 
       <Card className="flex flex-col gap-3 p-4 md:p-5">
         <SectionTitle>Month By Month · {period.year}</SectionTitle>
-        <div className="flex items-end justify-between gap-1" style={{ height: 120 }} role="img" aria-label={`Deals per month in ${period.year}`}>
+        <div className="flex items-end justify-between gap-1" style={{ height: 136 }} role="img" aria-label={`Deals per month in ${period.year}`}>
           {months.map((m) => (
-            <div key={m.month} className={cx('flex h-full flex-1 flex-col items-center justify-end gap-1', period.month === m.month && 'rounded-[10px] bg-brand-soft/60')}>
-              <div className="flex h-[96px] items-end gap-[2px]">
+            <div key={m.month} className={cx('flex h-full flex-1 flex-col items-center justify-end gap-1 pt-1', period.month === m.month && 'rounded-[10px] bg-brand-soft/60')}>
+              <div className="flex h-[112px] items-end gap-[3px] md:gap-[5px]">
                 {[
-                  [m.forecast, 'bg-warn'],
-                  [m.converted, 'bg-good'],
-                  [m.gone, 'bg-bad'],
-                ].map(([v, c], i) => (
-                  <span key={i} className={cx('w-[4px] rounded-full md:w-[6px]', (v as number) ? (c as string) : 'bg-bar')} style={{ height: `${Math.max(4, ((v as number) / maxMonth) * 96)}px` }} />
+                  [m.forecast, 'bg-warn', 'text-butter-ink'],
+                  [m.converted, 'bg-good', 'text-mint-ink'],
+                  [m.gone, 'bg-bad', 'text-rose-ink'],
+                ].map(([v, c, t], i) => (
+                  <span key={i} className="flex flex-col items-center gap-0.5">
+                    {(v as number) > 0 && <span className={cx('tnum text-[11px] leading-none font-semibold md:text-[12px]', t as string)}>{v}</span>}
+                    <span className={cx('w-[5px] rounded-full md:w-[8px]', (v as number) ? (c as string) : 'bg-bar')} style={{ height: `${Math.max(4, ((v as number) / maxMonth) * 92)}px` }} />
+                  </span>
                 ))}
               </div>
               <span className="text-[11px] text-text-3">{MONTHS[m.month - 1].slice(0, 3)}</span>
