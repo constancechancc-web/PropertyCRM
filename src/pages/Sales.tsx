@@ -107,7 +107,7 @@ function Stat({ icon, tone, title, value, sub, children }: { icon: ReactNode; to
         <h2 className="text-[14px] font-semibold">{title}</h2>
       </div>
       <div className="tnum text-[34px] leading-none font-light tracking-tight md:text-[32px]">{value}</div>
-      {sub && <div className="text-[13.5px] text-text-2">{sub}</div>}
+      {sub && <div className="text-[15px] text-text-2">{sub}</div>}
       {children}
     </Card>
   )

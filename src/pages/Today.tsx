@@ -50,14 +50,14 @@ function Summary({
       </div>
       <div className="flex items-end justify-between gap-3">
         <div className="tnum text-[38px] leading-none font-light tracking-tight">{fmtNumber(value)}</div>
-        <div className="flex items-center gap-1.5 pb-1 text-[12.5px] text-text-2">
+        <div className="flex items-center gap-1.5 pb-1 text-[14px] text-text-2">
           <Dot tone={status.tone} />
           {status.text}
         </div>
       </div>
       {bar}
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[12.5px] text-text-2">{footer}</span>
+        <span className="text-[14px] text-text-2">{footer}</span>
         <RoundLink to={to} label={`Open ${title}`} />
       </div>
     </Card>
