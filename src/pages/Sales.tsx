@@ -673,6 +673,7 @@ function DealForm({ deal, fromLead, fromListing, onDone }: { deal?: SaleDeal; fr
           ]
         : [
             ['1%', price * 0.01],
+            ['1.5%', price * 0.015],
             ['2%', price * 0.02],
             ['3%', price * 0.03],
           ]
